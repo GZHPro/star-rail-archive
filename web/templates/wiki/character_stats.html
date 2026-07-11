@@ -54,7 +54,7 @@
     <span class="race-avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</span>
     <span class="race-name" style="color:{{ sty.color }};">{{ name|esc }}</span>
     <span class="race-bar-track">
-        <span class="race-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,{{ sty.color }}66,{{ sty.color }});"></span>
+        <span class="race-bar-fill" data-w="{{ pct|round(1) }}" style="width:0;background:linear-gradient(90deg,{{ sty.color }}66,{{ sty.color }});"></span>
     </span>
     <span class="race-count">{{ count }}</span>
 </a>
@@ -74,7 +74,7 @@
     <div class="stat-bar-row">
         <div class="stat-bar-name" style="flex:0 0 100px;">{{ label }}</div>
         <div class="stat-bar-track">
-            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#9F7AFF66,#67C7FF);"></div>
+            <div class="stat-bar-fill" data-w="{{ pct|round(1) }}" style="width:0;background:linear-gradient(90deg,#9F7AFF66,#67C7FF);"></div>
         </div>
         <div class="stat-bar-count">{{ cnt }} 角色</div>
     </div>

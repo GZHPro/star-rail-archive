@@ -60,7 +60,7 @@
         <div style="flex:0 0 30px;text-align:center;color:var(--text-muted);font-weight:600;font-size:0.82rem;font-family:var(--font-mono,monospace);">{{ loop.index + 10 }}</div>
         <div class="stat-bar-name" style="flex:0 0 130px;" title="{{ name|esc }}">{{ name|esc }}</div>
         <div class="stat-bar-track">
-            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#9F7AFF66,#9F7AFF);"></div>
+            <div class="stat-bar-fill" data-w="{{ pct|round(1) }}" style="width:0;background:linear-gradient(90deg,#9F7AFF66,#9F7AFF);"></div>
         </div>
         <div class="stat-bar-count" style="flex:0 0 80px;">×{{ stats.count }}</div>
         <div style="flex:0 0 60px;color:var(--text-muted);font-size:0.72rem;text-align:right;">{{ stats.missions|length }}任务</div>
@@ -81,7 +81,7 @@
     <div class="stat-bar-row">
         <div class="stat-bar-name" style="flex:0 0 60px;color:#67C7FF;font-family:var(--font-mono,monospace);">v{{ ver|esc }}</div>
         <div class="stat-bar-track">
-            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#67C7FF66,#67C7FF);"></div>
+            <div class="stat-bar-fill" data-w="{{ pct|round(1) }}" style="width:0;background:linear-gradient(90deg,#67C7FF66,#67C7FF);"></div>
         </div>
         <div class="stat-bar-count" style="flex:0 0 80px;">×{{ stats.count }}</div>
         <div style="flex:0 0 90px;color:var(--text-muted);font-size:0.72rem;text-align:right;">{{ stats.missions|length }}任务/{{ stats.types|length }}种</div>
@@ -101,7 +101,7 @@
     <div class="stat-bar-row">
         <div class="stat-bar-name" style="flex:0 0 110px;" title="{{ cat|esc }}">{{ cat|esc }}</div>
         <div class="stat-bar-track">
-            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#FF8AAE66,#FF8AAE);"></div>
+            <div class="stat-bar-fill" data-w="{{ pct|round(1) }}" style="width:0;background:linear-gradient(90deg,#FF8AAE66,#FF8AAE);"></div>
         </div>
         <div class="stat-bar-count" style="flex:0 0 80px;">×{{ stats.count }}</div>
         <div style="flex:0 0 90px;color:var(--text-muted);font-size:0.72rem;text-align:right;">{{ stats.missions|length }}任务/{{ stats.types|length }}种</div>
