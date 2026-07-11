@@ -1352,4 +1352,262 @@ button:focus-visible, a:focus-visible { outline-offset: 3px; }
     .prevnext-title { max-width: 80px; font-size: 0.78rem; }
 }
 
-/* ===== End of components.css v3.1 ===== */
+/* ============================================================================
+   NEW COMPONENT ANIMATIONS — Enhanced interactive effects
+   ============================================================================ */
+
+/* Animated cards with entrance effects */
+.char-card, .wiki-card, .bento-card, .task-tile {
+    animation: fxCardStack 0.5s var(--ease-out-expo) both;
+}
+
+/* Staggered card grids */
+.grid-auto > *, .grid-auto-sm > *, .grid-2 > *, .grid-3 > * {
+    animation: fxCardStack 0.4s var(--ease-out-expo) both;
+}
+.grid-auto > *:nth-child(1), .grid-2 > *:nth-child(1), .grid-3 > *:nth-child(1) { animation-delay: 0.05s; }
+.grid-auto > *:nth-child(2), .grid-2 > *:nth-child(2), .grid-3 > *:nth-child(2) { animation-delay: 0.1s; }
+.grid-auto > *:nth-child(3), .grid-3 > *:nth-child(3) { animation-delay: 0.15s; }
+.grid-auto > *:nth-child(4) { animation-delay: 0.2s; }
+.grid-auto > *:nth-child(5) { animation-delay: 0.25s; }
+.grid-auto > *:nth-child(6) { animation-delay: 0.3s; }
+.grid-auto > *:nth-child(7) { animation-delay: 0.35s; }
+.grid-auto > *:nth-child(8) { animation-delay: 0.4s; }
+.grid-auto > *:nth-child(n+9) { animation-delay: 0.45s; }
+
+/* Stat numbers with counter effect styling */
+.stat-num, .bento-card .stat-num {
+    display: inline-block;
+    animation: fxCountUp 0.8s var(--ease-out-expo) both;
+}
+
+/* Progress bars with animated fill */
+.progress-bar-fill, .stat-bar-fill, .race-bar-fill {
+    transform-origin: left;
+    transition: transform 0.8s var(--ease-spring), width 0.8s var(--ease-spring);
+}
+
+/* Hover lift with glow for interactive elements */
+.bento-card:hover, .wiki-card:hover, .char-card:hover {
+    animation: fxGlowPulse 1.5s var(--ease-in-out) infinite;
+}
+
+/* Button press feedback enhancement */
+.sb-btn:active, .tool-btn:active, .nav-btn:active {
+    animation: fxRubberBand 0.4s var(--ease-spring);
+}
+
+/* Icon spin on hover for action buttons */
+.sb-btn:hover .icon, .tool-btn:hover .icon {
+    animation: fxTada 0.8s var(--ease-spring);
+}
+
+/* Badge/pill entrance */
+.cast-pill, .reward-pill, .progress-pill, .tag {
+    animation: fxPopIn 0.4s var(--ease-spring) both;
+}
+.cast-pill:nth-child(1), .reward-pill:nth-child(1), .tag:nth-child(1) { animation-delay: 0.05s; }
+.cast-pill:nth-child(2), .reward-pill:nth-child(2), .tag:nth-child(2) { animation-delay: 0.1s; }
+.cast-pill:nth-child(3), .reward-pill:nth-child(3), .tag:nth-child(3) { animation-delay: 0.15s; }
+.cast-pill:nth-child(4), .reward-pill:nth-child(4), .tag:nth-child(4) { animation-delay: 0.2s; }
+.cast-pill:nth-child(n+5), .reward-pill:nth-child(n+5), .tag:nth-child(n+5) { animation-delay: 0.25s; }
+
+/* Dialogue row stagger */
+.dialogue-row {
+    animation: fxCardReveal 0.5s var(--ease-out-expo) both;
+}
+.dialogue-row:nth-child(1) { animation-delay: 0.05s; }
+.dialogue-row:nth-child(2) { animation-delay: 0.1s; }
+.dialogue-row:nth-child(3) { animation-delay: 0.15s; }
+.dialogue-row:nth-child(4) { animation-delay: 0.2s; }
+.dialogue-row:nth-child(5) { animation-delay: 0.25s; }
+.dialogue-row:nth-child(n+6) { animation-delay: 0.3s; }
+
+/* Narration bubble float effect */
+.narration-bubble {
+    animation: fxFloat 4s var(--ease-in-out) infinite;
+}
+
+/* Section header shimmer */
+.section-header {
+    background: linear-gradient(90deg, 
+        var(--gold) 0%, 
+        var(--gold-light) 25%, 
+        var(--gold) 50%, 
+        var(--gold-deep) 75%, 
+        var(--gold) 100%);
+    background-size: 200% 100%;
+    animation: fxGradientShift 4s ease-in-out infinite;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+/* Search result highlight pulse */
+.search-result:hover .title {
+    animation: fxStarTwinkle 1.5s var(--ease-in-out) infinite;
+}
+
+/* Pagination active item pulse */
+.pagination .active {
+    animation: fxPulse 2s var(--ease-in-out) infinite;
+}
+
+/* Avatar glow ring animation */
+.dialogue-avatar::after, .char-card .avatar {
+    animation: fxNodePulse 3s var(--ease-in-out) infinite;
+}
+
+/* Loading skeleton enhanced shimmer */
+.skeleton {
+    animation: fxShimmer 1.4s ease-in-out infinite;
+}
+
+/* Empty state icon bounce */
+.empty-state .empty-icon {
+    animation: fxBounce 2s var(--ease-spring) infinite;
+}
+
+/* Sidebar mission item slide on hover */
+.sb-mission-item {
+    transition: all 0.3s var(--ease-out-expo);
+}
+.sb-mission-item:hover {
+    animation: fxSlideInRight 0.3s var(--ease-out-expo) both;
+}
+
+/* Footer dot status indicator */
+.sb-footer-dot {
+    animation: fxPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Table row hover slide */
+table tr:hover td {
+    animation: fxSlideInRight 0.2s var(--ease-out-expo) both;
+}
+
+/* Expander content reveal */
+.fx-collapse-content, .custom-expander-content, .wiki-collapse-content {
+    animation: expanderReveal 0.35s var(--ease-out-expo) both;
+}
+
+/* Toast/notification style animations for dynamic content */
+.toast-enter {
+    animation: fxToastIn 0.4s var(--ease-out-expo) both;
+}
+.toast-exit {
+    animation: fxToastOut 0.3s var(--ease-in) forwards;
+}
+
+/* Dropdown menu slide */
+.fx-dropdown-menu {
+    animation: fxDropdownSlide 0.25s var(--ease-out-expo) both;
+}
+
+/* Modal/dialog entrance */
+.modal-enter, .dialog-enter {
+    animation: fxFadeInScale 0.3s var(--ease-out-expo) both;
+}
+
+/* Chip/tag remove animation */
+.chip-removing {
+    animation: fxRipple 0.4s var(--ease-out) forwards;
+}
+
+/* Relationship graph node hover */
+.relationship-node:hover {
+    animation: fxTada 0.6s var(--ease-spring);
+}
+
+/* Star field particle enhancement */
+.starfield span {
+    animation: twinkle 4s ease-in-out infinite, fxStarDrift 12s ease-in-out infinite;
+}
+.starfield .shooting {
+    animation: shoot 8s ease-in infinite, fxCometTail 1s ease-out forwards;
+}
+
+/* Nebula background enhancement */
+body::after {
+    animation: nebula-drift 35s ease-in-out infinite alternate, fxHueRotate 60s linear infinite;
+}
+
+/* Scroll-triggered reveal for main content sections */
+main section, .content-section {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo);
+}
+main section.is-visible, .content-section.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Ripple click effect container */
+.ripple-container {
+    position: relative;
+    overflow: hidden;
+}
+.ripple-container::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232, 197, 71, 0.3) 0%, transparent 70%);
+    transform: scale(0);
+    pointer-events: none;
+}
+.ripple-container.rippling::after {
+    animation: fxRipple 0.6s var(--ease-out);
+}
+
+/* Gradient border flow effect for premium cards */
+.gradient-border-flow {
+    position: relative;
+    background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                linear-gradient(90deg, var(--gold), var(--purple), var(--blue), var(--gold)) border-box;
+    border: 2px solid transparent;
+    background-size: 200% 100%;
+    animation: fxBorderFlow 3s linear infinite;
+}
+
+/* Typewriter text effect */
+.typewriter {
+    overflow: hidden;
+    border-right: 2px solid var(--gold);
+    white-space: nowrap;
+    animation: typing 3s steps(40, end), fxBlink 0.8s step-end infinite alternate;
+}
+@keyframes typing {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* Glitch effect for special events */
+.glitch {
+    animation: fxShake 0.5s var(--ease-spring) infinite;
+    text-shadow: 2px 0 var(--purple), -2px 0 var(--blue);
+}
+
+/* Orbit animation for satellite elements */
+.orbit-container {
+    position: relative;
+    display: inline-block;
+}
+.orbit-satellite {
+    position: absolute;
+    animation: fxOrbit 15s linear infinite;
+}
+
+/* Pulse ring for notifications */
+.pulse-ring {
+    position: relative;
+}
+.pulse-ring::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    border: 2px solid var(--gold);
+    animation: fxPing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* ===== End of new component animations ===== */

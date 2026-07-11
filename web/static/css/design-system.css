@@ -437,6 +437,251 @@ em, i { font-style: italic; color: var(--purple-light); }
 }
 
 /* ============================================================================
+   NEW ANIMATIONS LIBRARY — Enhanced Stellar Radiance Effects
+   ============================================================================ */
+
+/* Page entrance animations */
+@keyframes fxFadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fxFadeInDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fxFadeInLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fxFadeInRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes fxFadeInScale {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+@keyframes fxFadeInRotate {
+    from { opacity: 0; transform: rotate(-10deg) scale(0.9); }
+    to { opacity: 1; transform: rotate(0) scale(1); }
+}
+
+/* Elastic bounce animations */
+@keyframes fxBounceIn {
+    0% { opacity: 0; transform: scale(0.3); }
+    50% { opacity: 1; transform: scale(1.05); }
+    70% { transform: scale(0.9); }
+    100% { opacity: 1; transform: scale(1); }
+}
+@keyframes fxBounceInUp {
+    0% { opacity: 0; transform: translateY(500px); }
+    60% { opacity: 1; transform: translateY(-20px); }
+    75% { transform: translateY(10px); }
+    90% { transform: translateY(-5px); }
+    100% { transform: translateY(0); }
+}
+@keyframes fxBounceInDown {
+    0% { opacity: 0; transform: translateY(-500px); }
+    60% { opacity: 1; transform: translateY(20px); }
+    75% { transform: translateY(-10px); }
+    90% { transform: translateY(5px); }
+    100% { transform: translateY(0); }
+}
+@keyframes fxBounceInLeft {
+    0% { opacity: 0; transform: translateX(-500px); }
+    60% { opacity: 1; transform: translateX(20px); }
+    75% { transform: translateX(-10px); }
+    90% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+@keyframes fxBounceInRight {
+    0% { opacity: 0; transform: translateX(500px); }
+    60% { opacity: 1; transform: translateX(-20px); }
+    75% { transform: translateX(10px); }
+    90% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+/* Attention seekers */
+@keyframes fxBounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-12px); }
+    60% { transform: translateY(-6px); }
+}
+@keyframes fxFlash {
+    0%, 50%, 100% { opacity: 1; }
+    25%, 75% { opacity: 0.3; }
+}
+@keyframes fxPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+@keyframes fxRubberBand {
+    0% { transform: scale(1); }
+    30% { transform: scaleX(1.25) scaleY(0.75); }
+    40% { transform: scaleX(0.75) scaleY(1.25); }
+    50% { transform: scaleX(1.15) scaleY(0.85); }
+    65% { transform: scaleX(0.95) scaleY(1.05); }
+    75% { transform: scaleX(1.05) scaleY(0.95); }
+    100% { transform: scale(1); }
+}
+@keyframes fxShake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-8px); }
+    20%, 40%, 60%, 80% { transform: translateX(8px); }
+}
+@keyframes fxSwing {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(12deg); }
+    40% { transform: rotate(-10deg); }
+    60% { transform: rotate(6deg); }
+    80% { transform: rotate(-3deg); }
+    100% { transform: rotate(0deg); }
+}
+@keyframes fxTada {
+    0% { transform: scale(1); }
+    10%, 20% { transform: scale(0.9) rotate(-3deg); }
+    30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); }
+    40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); }
+    100% { transform: scale(1) rotate(0); }
+}
+@keyframes fxWobble {
+    0% { transform: translateX(0); }
+    15% { transform: translateX(-20px) rotate(-5deg); }
+    30% { transform: translateX(15px) rotate(3deg); }
+    45% { transform: translateX(-10px) rotate(-3deg); }
+    60% { transform: translateX(8px) rotate(2deg); }
+    75% { transform: translateX(-4px) rotate(-1deg); }
+    100% { transform: translateX(0); }
+}
+
+/* Special effects */
+@keyframes fxGlow {
+    0%, 100% { filter: brightness(1) drop-shadow(0 0 4px currentColor); }
+    50% { filter: brightness(1.3) drop-shadow(0 0 12px currentColor); }
+}
+@keyframes fxFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+@keyframes fxSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes fxPing {
+    0% { transform: scale(1); opacity: 1; }
+    75%, 100% { transform: scale(2); opacity: 0; }
+}
+@keyframes fxFlicker {
+    0%, 100% { opacity: 1; }
+    10% { opacity: 0.8; }
+    20% { opacity: 1; }
+    30% { opacity: 0.5; }
+    40% { opacity: 1; }
+    50% { opacity: 0.7; }
+    60% { opacity: 1; }
+    70% { opacity: 0.4; }
+    80% { opacity: 1; }
+    90% { opacity: 0.6; }
+}
+@keyframes fxGradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes fxHueRotate {
+    from { filter: hue-rotate(0deg); }
+    to { filter: hue-rotate(360deg); }
+}
+@keyframes fxBlurIn {
+    from { opacity: 0; filter: blur(10px); transform: scale(0.9); }
+    to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+@keyframes fxClipReveal {
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+@keyframes fxSlideReveal {
+    from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+    to { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+}
+
+/* Bar chart animations */
+@keyframes fxBarGrow {
+    from { transform: scaleY(0); transform-origin: bottom; }
+    to { transform: scaleY(1); transform-origin: bottom; }
+}
+@keyframes fxBarGrowHoriz {
+    from { transform: scaleX(0); transform-origin: left; }
+    to { transform: scaleX(1); transform-origin: left; }
+}
+@keyframes fxBarElastic {
+    0% { transform: scaleX(0); }
+    50% { transform: scaleX(1.05); }
+    100% { transform: scaleX(1); }
+}
+
+/* Counter animation helper */
+@keyframes fxCountUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Relationship node animations */
+@keyframes fxNodePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(232, 197, 71, 0.4); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(232, 197, 71, 0); }
+}
+@keyframes fxNodeConnect {
+    from { stroke-dashoffset: 1000; }
+    to { stroke-dashoffset: 0; }
+}
+@keyframes fxOrbit {
+    from { transform: rotate(0deg) translateX(60px) rotate(0deg); }
+    to { transform: rotate(360deg) translateX(60px) rotate(-360deg); }
+}
+
+/* Loading & progress */
+@keyframes fxProgressIndeterminate {
+    0% { left: -35%; right: 100%; }
+    60% { left: 100%; right: -90%; }
+    100% { left: 100%; right: -90%; }
+}
+@keyframes fxDotPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+}
+
+/* Card stack effect */
+@keyframes fxCardStack {
+    0% { opacity: 0; transform: translateY(20px) rotate(-5deg); }
+    100% { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+/* Ripple effect */
+@keyframes fxRipple {
+    to { transform: scale(4); opacity: 0; }
+}
+
+/* Typewriter cursor */
+@keyframes fxBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+/* Star field enhancements */
+@keyframes fxStarDrift {
+    0% { transform: translateY(0) translateX(0); }
+    50% { transform: translateY(-20px) translateX(10px); }
+    100% { transform: translateY(0) translateX(0); }
+}
+@keyframes fxCometTail {
+    0% { width: 0; opacity: 1; }
+    100% { width: 100px; opacity: 0; }
+}
+
+/* ============================================================================
    Page transition bindings
    ============================================================================ */
 #content { position: relative; }
@@ -497,6 +742,64 @@ em, i { font-style: italic; color: var(--purple-light); }
    ============================================================================ */
 .fx-stagger > *       { opacity: 0; animation: fxSlideInUp    0.50s var(--ease-bounce) both; }
 .fx-stagger-right > * { opacity: 0; animation: fxSlideInRight 0.50s var(--ease-bounce) both; }
+
+/* New animation utility classes */
+.fx-fade-in-up      { animation: fxFadeInUp      0.6s var(--ease-out-expo) both; }
+.fx-fade-in-down    { animation: fxFadeInDown    0.6s var(--ease-out-expo) both; }
+.fx-fade-in-left    { animation: fxFadeInLeft    0.6s var(--ease-out-expo) both; }
+.fx-fade-in-right   { animation: fxFadeInRight   0.6s var(--ease-out-expo) both; }
+.fx-fade-in-scale   { animation: fxFadeInScale   0.6s var(--ease-out-expo) both; }
+.fx-fade-in-rotate  { animation: fxFadeInRotate  0.6s var(--ease-out-expo) both; }
+.fx-bounce-in       { animation: fxBounceIn      0.7s var(--ease-spring) both; }
+.fx-bounce-in-up    { animation: fxBounceInUp    0.8s var(--ease-spring) both; }
+.fx-bounce-in-down  { animation: fxBounceInDown  0.8s var(--ease-spring) both; }
+.fx-bounce-in-left  { animation: fxBounceInLeft  0.8s var(--ease-spring) both; }
+.fx-bounce-in-right { animation: fxBounceInRight 0.8s var(--ease-spring) both; }
+.fx-bounce          { animation: fxBounce        1.0s var(--ease-spring) infinite; }
+.fx-pulse           { animation: fxPulse         1.5s var(--ease-spring) infinite; }
+.fx-rubber-band     { animation: fxRubberBand    1.0s var(--ease-spring) both; }
+.fx-shake           { animation: fxShake         0.8s var(--ease-spring) both; }
+.fx-swing           { animation: fxSwing         0.8s var(--ease-spring) both; }
+.fx-tada            { animation: fxTada          1.2s var(--ease-spring) both; }
+.fx-wobble          { animation: fxWobble        1.0s var(--ease-spring) both; }
+.fx-glow            { animation: fxGlow          1.5s var(--ease-in-out) infinite; }
+.fx-float           { animation: fxFloat         3.0s var(--ease-in-out) infinite; }
+.fx-spin            { animation: fxSpin          2.0s linear infinite; }
+.fx-ping            { animation: fxPing          1.5s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.fx-flicker         { animation: fxFlicker       2.0s ease-in-out infinite; }
+.fx-gradient-shift  { animation: fxGradientShift 3.0s ease-in-out infinite; background-size: 200% 200%; }
+.fx-blur-in         { animation: fxBlurIn        0.6s var(--ease-out-expo) both; }
+.fx-clip-reveal     { animation: fxClipReveal    0.8s var(--ease-out-expo) both; }
+.fx-slide-reveal    { animation: fxSlideReveal   0.8s var(--ease-out-expo) both; }
+.fx-bar-grow        { animation: fxBarGrow       0.8s var(--ease-out-expo) both; transform-origin: bottom; }
+.fx-bar-grow-horiz  { animation: fxBarGrowHoriz  0.8s var(--ease-out-expo) both; transform-origin: left; }
+.fx-bar-elastic     { animation: fxBarElastic    1.0s var(--ease-spring) both; transform-origin: left; }
+.fx-node-pulse      { animation: fxNodePulse     2.0s var(--ease-in-out) infinite; }
+.fx-orbit           { animation: fxOrbit         20s linear infinite; }
+.fx-card-stack      { animation: fxCardStack     0.5s var(--ease-out-expo) both; }
+.fx-star-drift      { animation: fxStarDrift     8s ease-in-out infinite; }
+
+/* Delay modifiers */
+.fx-delay-100 { animation-delay: 0.1s; }
+.fx-delay-200 { animation-delay: 0.2s; }
+.fx-delay-300 { animation-delay: 0.3s; }
+.fx-delay-400 { animation-delay: 0.4s; }
+.fx-delay-500 { animation-delay: 0.5s; }
+.fx-delay-700 { animation-delay: 0.7s; }
+.fx-delay-1000 { animation-delay: 1.0s; }
+
+/* Duration modifiers */
+.fx-fast    { animation-duration: 0.3s !important; }
+.fx-normal  { animation-duration: 0.6s !important; }
+.fx-slow    { animation-duration: 1.2s !important; }
+.fx-slower  { animation-duration: 2.0s !important; }
+
+/* Iteration modifiers */
+.fx-infinite { animation-iteration-count: infinite !important; }
+.fx-once     { animation-iteration-count: 1 !important; }
+.fx-2x       { animation-iteration-count: 2 !important; }
+.fx-3x       { animation-iteration-count: 3 !important; }
+
 .reveal {
     opacity: 0;
     transform: translateY(32px);
