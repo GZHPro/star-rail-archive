@@ -1,0 +1,140 @@
+{% from "icons.html" import icon, icon_text %}
+{% set region_icons = {
+  "黑塔": "rocket", "空间站「黑塔」": "rocket", "黑塔空间站": "rocket",
+  "雅利洛": "snowflake", "雅利洛-Ⅵ": "snowflake", "贝洛伯格": "snowflake",
+  "仙舟": "castle", "仙舟「罗浮」": "castle", "罗浮": "castle",
+  "匹诺康尼": "moon-star", "翁法罗斯": "landmark",
+  "星穹列车": "train", "宇宙": "globe", "其他": "map"
+} %}
+{% set region_colors = {
+  "黑塔": "#5EB4FF", "空间站「黑塔」": "#5EB4FF", "黑塔空间站": "#5EB4FF",
+  "雅利洛": "#8AD8FF", "雅利洛-Ⅵ": "#8AD8FF", "贝洛伯格": "#8AD8FF",
+  "仙舟": "#67C7FF", "仙舟「罗浮」": "#67C7FF", "罗浮": "#67C7FF",
+  "匹诺康尼": "#FF8AAE", "翁法罗斯": "#FFC56E",
+  "星穹列车": "#E8C547"
+} %}
+{# Wiki: 地区图鉴 — 星轨地图 #}
+<div class="wiki-hero">
+    <h1>{{ icon('map', 'icon-gold') }} 星轨地图</h1>
+    <div class="sub">星穹铁道世界中的各个地区 · 共 {{ regions|length }} 个地区 · 围绕星穹列车旋转</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ regions|length }}</div>
+        <div class="lbl">地区总数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ regions|map(attribute='count')|sum }}</div>
+        <div class="lbl">总任务数</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ regions|map(attribute='speaker_count')|sum }}</div>
+        <div class="lbl">总角色数</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">{{ regions[0].name if regions else '—' }}</div>
+        <div class="lbl" style="font-size:0.6rem;">最热门地区</div>
+    </div>
+</div>
+
+<div class="star-map-container" id="star-map-container">
+    <div class="star-map-orbit" id="star-map-orbit-outer"></div>
+    <div class="star-map-orbit" id="star-map-orbit-inner" style="opacity:0.5;"></div>
+    <div class="star-map-center" title="星穹列车">
+        {{ icon('train', 'icon-lg') }}
+    </div>
+    {% for r in regions %}
+    {% set ricon = region_icons.get(r.name, "map") %}
+    {% set rcolor = region_colors.get(r.name, "#E8C547") %}
+    {% set angle = (loop.index0 / regions|length) * 360 %}
+    <a class="star-map-planet" href="#" onclick="event.preventDefault();navigateTo('/wiki/region/{{ r.name|urlencode }}')"
+       data-angle="{{ angle }}"
+       style="--planet-color:{{ rcolor }};">
+        <span class="planet-body" style="background:radial-gradient(circle at 35% 30%, {{ rcolor }}88, {{ rcolor }}33 70%);color:{{ rcolor }};">{{ icon(ricon) }}</span>
+        <span class="planet-name">{{ r.name|esc }}</span>
+        <span class="planet-count">{{ r.count }} 任务</span>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="region-list-grid">
+{% for r in regions %}
+{% set ricon = region_icons.get(r.name, "map") %}
+{% set rcolor = region_colors.get(r.name, "#E8C547") %}
+{% set vmin = r.versions[0] if r.versions else "—" %}
+{% set vmax = r.versions[-1] if r.versions else "—" %}
+<a class="task-tile mission-card" href="#" onclick="event.preventDefault();navigateTo('/wiki/region/{{ r.name|urlencode }}')"
+   style="display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px 18px;border-left:3px solid {{ rcolor }};">
+    <div style="display:flex;align-items:center;gap:10px;width:100%;">
+        <span style="width:38px;height:38px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%, {{ rcolor }}44, transparent 70%);color:{{ rcolor }};flex-shrink:0;">{{ icon(ricon, 'icon-lg') }}</span>
+        <div style="flex:1;min-width:0;">
+            <div style="font-size:0.98rem;font-weight:700;color:{{ rcolor }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ r.name|esc }}</div>
+            <div style="font-size:0.72rem;color:var(--text-muted);">v{{ vmin }}{% if vmin != vmax %}–{{ vmax }}{% endif %} · {{ r.speaker_count }} 角色</div>
+        </div>
+        <span style="font-size:1.4rem;font-weight:800;color:{{ rcolor }};font-feature-settings:'tnum';">{{ r.count }}</span>
+    </div>
+    {% if r.categories %}
+    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        {% for cat in r.categories[:4] %}
+        <span style="font-size:0.68rem;padding:2px 8px;border-radius:var(--r-pill);background:rgba(232,197,71,0.08);color:var(--text-dim);border:1px solid rgba(232,197,71,0.15);">{{ cat|esc }}</span>
+        {% endfor %}
+        {% if r.categories|length > 4 %}
+        <span style="font-size:0.68rem;padding:2px 8px;border-radius:var(--r-pill);color:var(--text-muted);">+{{ r.categories|length - 4 }}</span>
+        {% endif %}
+    </div>
+    {% endif %}
+    <div style="font-size:0.74rem;color:var(--gold-light);align-self:flex-end;">查看详情 →</div>
+</a>
+{% endfor %}
+</div>
+
+<script>
+(function(){
+    var container = document.getElementById('star-map-container');
+    var planets = container.querySelectorAll('.star-map-planet');
+    var orbitOuter = document.getElementById('star-map-orbit-outer');
+    var orbitInner = document.getElementById('star-map-orbit-inner');
+    var n = planets.length;
+    if (n === 0) return;
+
+    function layout() {
+        var w = container.clientWidth, h = container.clientHeight;
+        var cx = w / 2, cy = h / 2;
+        var outerR = Math.min(w, h) * 0.42 - 30;
+        var innerR = outerR * 0.62;
+        // set orbit rings
+        orbitOuter.style.width = (outerR * 2) + 'px';
+        orbitOuter.style.height = (outerR * 2) + 'px';
+        orbitInner.style.width = (innerR * 2) + 'px';
+        orbitInner.style.height = (innerR * 2) + 'px';
+
+        planets.forEach(function(p, i){
+            var angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+            var x = cx + Math.cos(angle) * outerR;
+            var y = cy + Math.sin(angle) * outerR;
+            p.style.left = x + 'px';
+            p.style.top = y + 'px';
+            p.style.transform = 'translate(-50%, -50%)';
+            // staggered entrance
+            p.style.opacity = '0';
+            p.style.transition = 'opacity 0.6s ease, transform 0.3s var(--ease-out-expo)';
+            setTimeout(function(){
+                p.style.opacity = '1';
+            }, 80 + i * 60);
+        });
+    }
+    layout();
+    window.addEventListener('resize', layout);
+
+    // gentle rotation of orbit rings
+    var rot = 0;
+    function spin(){
+        rot += 0.05;
+        orbitOuter.style.transform = 'translate(-50%, -50%) rotate(' + rot + 'deg)';
+        orbitInner.style.transform = 'translate(-50%, -50%) rotate(' + (-rot * 1.4) + 'deg)';
+        requestAnimationFrame(spin);
+    }
+    spin();
+})();
+</script>

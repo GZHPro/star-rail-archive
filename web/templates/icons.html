@@ -1,0 +1,14 @@
+{# ===========================================================================
+   Icon macros — Lucide SVG sprite
+   Usage:
+     {% from "icons.html" import icon %}
+     {{ icon('book-open', 'gold') }}
+     {{ icon('calendar', 'gold', 'lg') }}
+   =========================================================================== #}
+{% macro icon(name, color_class='', size='') -%}
+<svg class="icon {{ size }} {{ color_class }}"{% if color_class %} aria-hidden="true"{% endif %}><use href="#i-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro icon_text(name, text, color_class='', size='') -%}
+<span class="icon-text">{% if name %}<svg class="icon {{ size }} {{ color_class }}"><use href="#i-{{ name }}"/></svg>{% endif %}{{ text }}</span>
+{%- endmacro %}

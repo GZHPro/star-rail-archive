@@ -1,0 +1,86 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 星海纪闻 — 古卷展开 #}
+<div class="wiki-hero">
+    <h1>{{ icon('book-open', 'icon-gold') }} 星海纪闻</h1>
+    <div class="sub">宇宙中的知识与设定 · 共 {{ total_count }} 条 · 按子分类展开</div>
+</div>
+
+{% if not has_lore_module %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('book-open') }}</div>
+    <div class="empty-title">纪闻模块未加载</div>
+    <div class="empty-hint">请确保 lore.py 可用且数据文件已放置</div>
+</div>
+{% elif total_count == 0 %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('book-open') }}</div>
+    <div class="empty-title">暂无纪闻数据</div>
+</div>
+{% else %}
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ total_count }}</div>
+        <div class="lbl">纪闻总数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ categories_list|length }}</div>
+        <div class="lbl">分类数</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ sections|length }}</div>
+        <div class="lbl">子分类</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">{{ shown_count }}</div>
+        <div class="lbl">当前显示</div>
+    </div>
+</div>
+
+{# 分类切换 #}
+<div class="book-cat-tabs">
+    <a class="book-cat-tab {% if not current_category %}active{% endif %}" href="#" onclick="event.preventDefault();navigateTo('/wiki/lore')">全部 ({{ total_count }})</a>
+    {% for cat in categories_list %}
+    <a class="book-cat-tab {% if current_category == cat %}active{% endif %}" href="#" onclick="event.preventDefault();navigateTo('/wiki/lore?category={{ cat|urlencode }}')">{{ cat|esc }}</a>
+    {% endfor %}
+</div>
+
+<div style="color:var(--text-muted);font-size:0.82rem;margin:10px 0;">
+    当前显示 <span style="color:var(--gold-light);font-weight:600;">{{ shown_count }}</span> 条
+    {% if current_category %} · 分类：{{ current_category|esc }}{% endif %}
+</div>
+
+{# 按子分类展示古卷 #}
+{% set scroll_palette = {
+    "星海纪闻": ("#A78BFA", "#A78BFA44"),
+    "专有名词": ("#5EB4FF", "#5EB4FF44"),
+    "互动文本": ("#FF8AAE", "#FF8AAE44"),
+    "过场提示": ("#6FE8A4", "#6FE8A444"),
+    "未分类": ("#E8C547", "#E8C54744")
+} %}
+{% for sect, entries in sections.items() %}
+<div style="margin-top:18px;">
+    <div class="section-band" style="margin-bottom:8px;">
+        <span class="band-icon">{{ icon('folder-open') }}</span>
+        <span class="band-title">{{ sect|esc }}</span>
+        <span class="band-line"></span>
+        <span class="band-count">{{ entries|length }} 条</span>
+    </div>
+    <div class="scroll-list">
+        {% for entry in entries %}
+        {% set palette = scroll_palette.get(entry.category, scroll_palette["未分类"]) %}
+        <a class="scroll-item" href="#" onclick="event.preventDefault();navigateTo('/wiki/lore/{{ entry.title|urlencode }}{% if entry.category %}?category={{ entry.category|urlencode }}{% endif %}')"
+           style="--scroll-color:{{ palette[0] }};--scroll-glow:{{ palette[1] }};">
+            <span class="scroll-icon">{{ icon('scroll-text') }}</span>
+            <div class="scroll-body">
+                <div class="scroll-title">{{ entry.title|esc }}</div>
+                <div class="scroll-cat">{{ entry.category|esc }}{% if entry.section %} · {{ entry.section|esc }}{% endif %} · {{ entry.content|length }} 字</div>
+            </div>
+            <span style="color:var(--text-muted);font-size:0.78rem;flex-shrink:0;">{{ icon('chevron-right') }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+{% endif %}

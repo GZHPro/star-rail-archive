@@ -1,0 +1,12 @@
+{# selectbox 的 option 列表（HTMX 替换 #mission-select 内部） #}
+{% if missions|length == 0 %}
+<option value="">-- 无匹配任务 --</option>
+{% else %}
+<option value="">-- 选择任务 ({{ missions|length }}) --</option>
+{% for m in missions %}
+<option value="{{ m.mission_id|esc }}"
+        {% if selected == m.mission_id %}selected{% endif %}>
+[{{ m.category|esc }}{% if m.version %} · v{{ m.version|esc }}{% endif %}] {{ m.title|esc }}
+</option>
+{% endfor %}
+{% endif %}

@@ -1,0 +1,157 @@
+{% from "icons.html" import icon, icon_text %}
+{# AI 侧边栏面板 - 可嵌入任意页面 #}
+<div class="ai-app" id="ai-app"
+     data-configured="{% if has_ai and config and config.api_key %}1{% else %}0{% endif %}"
+     data-has-ai="{% if has_ai %}1{% else %}0{% endif %}"
+     data-provider="{{ config.provider|esc if config and config.provider else 'openai' }}"
+     data-model="{{ config.model|esc if config and config.model else '' }}"
+     data-api-key="{{ config.api_key|esc if config and config.api_key else '' }}"
+     data-base-url="{{ config.base_url|esc if config and config.base_url else '' }}"
+     data-temperature="{{ config.temperature if config and config.temperature else 0.7 }}">
+
+{% if mission_id %}<span id="ai-page-ctx" data-mission-id="{{ mission_id|esc }}" hidden></span>{% endif %}
+{% if character %}<span id="ai-page-ctx" data-character="{{ character|esc }}" hidden></span>{% endif %}
+{% if region %}<span id="ai-page-ctx" data-region="{{ region|esc }}" hidden></span>{% endif %}
+
+{# ===== Top bar ===== #}
+<div class="ai-topbar">
+    <button class="ai-icon-btn" onclick="window.AIChat.toggleHistory()" title="历史会话" aria-label="历史会话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+    </button>
+    <div class="ai-brand">
+        <span class="ai-brand-icon">{{ icon('sparkles') }}</span>
+        <span class="ai-brand-name">星穹剧情助手</span>
+    </div>
+    <div class="ai-status {% if not has_ai or not config or not config.api_key %}offline{% endif %}" id="ai-status">
+        <span class="ai-dot"></span>
+        <span class="ai-status-text">{% if has_ai and config and config.api_key %}在线{% else %}未配置{% endif %}</span>
+    </div>
+    <div class="ai-model-badge" id="ai-model-badge" title="{{ config.model|esc if config and config.model else '未配置' }}">{% if has_ai and config and config.model %}{{ config.model|esc }}{% else %}未配置{% endif %}</div>
+    <div class="ai-topbar-spacer"></div>
+    <button class="ai-icon-btn" onclick="window.AIChat.newChat()" title="新建会话" aria-label="新建会话">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+    </button>
+    <button class="ai-icon-btn" onclick="window.AIChat.toggleSettings()" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+</div>
+
+{# ===== Chat main ===== #}
+<div class="ai-chat-main">
+    <div class="ai-welcome" id="ai-welcome">
+        <div class="ai-welcome-icon">{{ icon('sparkles') }}</div>
+        <div class="ai-welcome-title">星穹剧情助手</div>
+        <div class="ai-welcome-sub">向我提问关于星穹铁道剧情的任何问题 · AI 会自主检索剧情库作答</div>
+        <div class="ai-suggestions" id="ai-suggestions">
+            <div class="ai-suggest-card" style="text-align:center;color:var(--hsr-text-muted);padding:14px;">加载建议问题中...</div>
+        </div>
+    </div>
+    <div class="ai-messages" id="ai-messages" hidden></div>
+</div>
+
+{# ===== Input area ===== #}
+<div class="ai-input-area">
+    <div class="ai-input-wrapper">
+        <textarea id="ai-input" class="ai-input" placeholder="向星穹剧情助手提问..." rows="1"
+                  oninput="window.AIChat.autoGrow(this)"
+                  onkeydown="window.AIChat.onInputKey(event)"></textarea>
+        <button class="ai-send-btn" id="ai-send-btn" onclick="window.AIChat.onSendClick()" title="发送" aria-label="发送">
+            <svg id="ai-send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <svg id="ai-stop-icon" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+        </button>
+    </div>
+    <div class="ai-input-hint">按 <kbd>Enter</kbd> 发送 · <kbd>Shift+Enter</kbd> 换行</div>
+</div>
+
+{# ===== Settings drawer ===== #}
+<div class="ai-drawer-overlay" id="ai-settings-overlay" onclick="window.AIChat.toggleSettings(false)"></div>
+<aside class="ai-drawer ai-settings" id="ai-settings-drawer" aria-label="AI 设置">
+    <div class="ai-drawer-head">
+        <div class="ai-drawer-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            AI 配置
+        </div>
+        <button class="ai-icon-btn" onclick="window.AIChat.toggleSettings(false)" title="关闭" style="width:28px;height:28px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="ai-drawer-body">
+        <div class="ai-field">
+            <label>服务商</label>
+            <div class="ai-provider-grid" id="ai-provider-grid"></div>
+        </div>
+        <div class="ai-field">
+            <label for="ai-cfg-model">模型</label>
+            <input type="text" id="ai-cfg-model" list="ai-cfg-model-list" placeholder="gpt-4o-mini / glm-4-flash / deepseek-chat">
+            <datalist id="ai-cfg-model-list"></datalist>
+        </div>
+        <div class="ai-field">
+            <label for="ai-cfg-key">API Key</label>
+            <input type="password" id="ai-cfg-key" placeholder="sk-...">
+            <div class="ai-help">密钥仅保存在本机 data/ai_config.json，不会上传</div>
+        </div>
+        <div class="ai-field">
+            <label for="ai-cfg-base">自定义端点 Base URL（可选）</label>
+            <input type="text" id="ai-cfg-base" placeholder="https://api.openai.com/v1">
+            <div class="ai-help">选择预设服务商时留空即可，自定义端点时必填</div>
+        </div>
+        <div class="ai-field">
+            <label>温度 Temperature</label>
+            <div class="ai-slider-row">
+                <input type="range" id="ai-cfg-temp" min="0" max="2" step="0.1" value="0.7" oninput="document.getElementById('ai-cfg-temp-val').textContent=this.value">
+                <span class="ai-slider-val" id="ai-cfg-temp-val">0.7</span>
+            </div>
+            <div class="ai-help">数值越低回答越严谨，越高越有创造力</div>
+        </div>
+        <div id="ai-cfg-result" style="font-size:0.78rem;margin-top:6px;min-height:18px;"></div>
+    </div>
+    <div class="ai-drawer-actions">
+        <button class="sb-btn" onclick="window.AIChat.testConfig()" style="background:transparent;">{{ icon('link') }} 测试连接</button>
+        <button class="sb-btn primary" onclick="window.AIChat.saveConfig()">{{ icon('save') }} 保存配置</button>
+    </div>
+</aside>
+
+{# ===== History drawer ===== #}
+<div class="ai-drawer-overlay" id="ai-history-overlay" onclick="window.AIChat.toggleHistory(false)"></div>
+<aside class="ai-drawer ai-history" id="ai-history-drawer" aria-label="历史会话">
+    <div class="ai-drawer-head">
+        <div class="ai-drawer-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+            历史会话
+        </div>
+        <button class="ai-icon-btn" onclick="window.AIChat.toggleHistory(false)" title="关闭" style="width:28px;height:28px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+    <div class="ai-drawer-body">
+        <div class="ai-history-list" id="ai-history-list"></div>
+    </div>
+</aside>
+
+{# ===== Toast container ===== #}
+<div class="ai-toast-container" id="ai-toast-container"></div>
+
+{# ===== Setup overlay ===== #}
+{% if not has_ai or not config or not config.api_key %}
+<div class="ai-setup-overlay" id="ai-setup-overlay">
+    <div class="ai-setup-card">
+        <div class="ai-setup-icon">{% if not has_ai %}{{ icon('alert-triangle') }}{% else %}{{ icon('key') }}{% endif %}</div>
+        <div class="ai-setup-title">{% if not has_ai %}AI 模块未加载{% else %}尚未配置 API Key{% endif %}</div>
+        <div class="ai-setup-desc">
+            {% if not has_ai %}
+                AI 助手依赖 <code style="background:rgba(255,255,255,0.06);padding:1px 5px;border-radius:3px;">ai_assistant.py</code> 模块，请确保该模块可被加载后刷新页面。
+            {% else %}
+                配置 OpenAI / 智谱 GLM / DeepSeek / Moonshot 等兼容 OpenAI 协议的 API Key 后即可开始对话。密钥仅保存在本机。
+            {% endif %}
+        </div>
+        {% if has_ai %}
+        <button class="ai-setup-btn" onclick="window.AIChat.toggleSettings(true)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            打开设置
+        </button>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+</div>

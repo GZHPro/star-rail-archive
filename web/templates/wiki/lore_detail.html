@@ -1,0 +1,62 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 纪闻详情 #}
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/lore')">星海纪闻</a>
+        <span class="sep">›</span>
+        <span style="color:var(--hsr-gold);">{{ lore_title|esc }}</span>
+    </div>
+</div>
+
+{% if not has_lore_module %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('book-open') }}</div>
+    <div class="empty-title">纪闻模块未加载</div>
+</div>
+{% elif not entry %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('book-open') }}</div>
+    <div class="empty-title">未找到「{{ lore_title|esc }}」</div>
+    <div class="empty-hint">该词条可能不存在或数据未加载</div>
+</div>
+{% else %}
+
+<div class="content-header">
+    <h1>{{ icon('book-open') }} {{ entry.title|esc }}</h1>
+    <div class="sub">
+        分类：{{ entry.category|esc }}{% if entry.section %} · 子分类：{{ entry.section|esc }}{% endif %} · {{ entry.content|length }} 字
+    </div>
+</div>
+
+<div class="mission-card">
+    <div style="color:var(--hsr-text-dim);line-height:1.95;white-space:pre-wrap;font-size:0.95rem;">{{ entry.content|esc }}</div>
+</div>
+
+{# 相关条目 #}
+{% if related %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('link') }}</span>
+    <span class="band-title">相关条目</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ related|length }} 条</span>
+</div>
+<div class="grid-auto">
+    {% for r in related %}
+    <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/wiki/lore/{{ r.title|urlencode }}{% if r.category %}?category={{ r.category|urlencode }}{% endif %}')" >
+        <span class="tile-icon">{{ icon('book-open') }}</span>
+        <div class="tile-body">
+            <div class="tile-title">{{ r.title|esc }}</div>
+            <div class="tile-meta">{{ r.category|esc }}{% if r.section %} · {{ r.section|esc }}{% endif %}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endif %}
+
+<div class="text-center" style="margin-top:18px;">
+    <a class="tool-btn" href="#" onclick="event.preventDefault();navigateTo('/wiki/lore')">← 返回纪闻</a>
+</div>

@@ -1,0 +1,82 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 角色统计 — 竞技场排行 #}
+<div class="wiki-hero">
+    <h1>{{ icon('bar-chart', 'icon-gold') }} 角色台词竞技场</h1>
+    <div class="sub">按对话数量排序的 Top {{ stats|length }} 角色 · 颁奖台 + 赛道</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ total_chars }}</div>
+        <div class="lbl">登场角色</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ total_dialogues }}</div>
+        <div class="lbl">对话总条数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ stats[0][1] if stats else 0 }}</div>
+        <div class="lbl">最多台词数</div>
+    </div>
+    <div class="wiki-stat-card is-pink">
+        <div class="num" style="font-size:1.1rem;line-height:1.4;">{{ stats[0][0] if stats else '—' }}</div>
+        <div class="lbl">最活跃角色</div>
+    </div>
+</div>
+
+{% if stats|length >= 3 %}
+{# ===== 颁奖台：前三名 ===== #}
+<div class="arena-podium">
+    {% set medal_order = [1, 0, 2] %}
+    {% for i in medal_order %}
+    {% set name = stats[i][0] %}
+    {% set count = stats[i][1] %}
+    {% set sty = name|char_style %}
+    <a class="podium-item rank-{{ i + 1 }}" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ name|urlencode }}')"
+       style="--medal-color:{% if i == 0 %}#FFD56B{% elif i == 1 %}#C0C8D0{% else %}#CD7F32{% endif %};">
+        <div class="podium-avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</div>
+        <div class="podium-name">{{ name|esc }}</div>
+        <div class="podium-count">{{ count }} 句</div>
+        <div class="podium-base">{{ i + 1 }}</div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# ===== 赛道：4-50 名 ===== #}
+{% if stats|length > 3 %}
+<div class="race-track">
+{% for name, count in stats[3:] %}
+{% set sty = name|char_style %}
+{% set pct = (count / max_count * 100) if max_count > 0 else 0 %}
+<a class="race-row" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ name|urlencode }}')">
+    <span class="race-rank">{{ loop.index + 3 }}</span>
+    <span class="race-avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</span>
+    <span class="race-name" style="color:{{ sty.color }};">{{ name|esc }}</span>
+    <span class="race-bar-track">
+        <span class="race-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,{{ sty.color }}66,{{ sty.color }});"></span>
+    </span>
+    <span class="race-count">{{ count }}</span>
+</a>
+{% endfor %}
+</div>
+{% endif %}
+
+{# ===== 区间分布 ===== #}
+<div class="section-band" style="margin-top:24px;">
+    <span class="band-icon">{{ icon('trending-up') }}</span>
+    <span class="band-title">台词数量分布</span>
+    <span class="band-line"></span>
+</div>
+<div class="mission-card">
+    {% for label, cnt in bracket_pairs %}
+    {% set pct = (cnt / bracket_max * 100) if bracket_max > 0 else 0 %}
+    <div class="stat-bar-row">
+        <div class="stat-bar-name" style="flex:0 0 100px;">{{ label }}</div>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#9F7AFF66,#67C7FF);"></div>
+        </div>
+        <div class="stat-bar-count">{{ cnt }} 角色</div>
+    </div>
+    {% endfor %}
+</div>

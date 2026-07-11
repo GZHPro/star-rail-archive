@@ -1,0 +1,147 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 奖励统计 — 金字塔 #}
+<div class="wiki-hero">
+    <h1>{{ icon('gift', 'icon-gold') }} 奖励金字塔</h1>
+    <div class="sub">{{ all_items_count }} 条记录 · {{ distinct_names }} 种奖励 · 总量 {{ total_count }}</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ all_items_count }}</div>
+        <div class="lbl">奖励记录</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ distinct_names }}</div>
+        <div class="lbl">奖励种类</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ total_count }}</div>
+        <div class="lbl">奖励总量</div>
+    </div>
+    <div class="wiki-stat-card is-pink">
+        <div class="num">{{ sorted_versions|length }}</div>
+        <div class="lbl">涉及版本</div>
+    </div>
+</div>
+
+{# Top 10 金字塔 #}
+<div class="section-band" style="margin-top:8px;">
+    <span class="band-icon">{{ icon('trophy') }}</span>
+    <span class="band-title">奖励金字塔 Top 10</span>
+    <span class="band-line"></span>
+</div>
+<div class="reward-pyramid">
+{% for name, stats in sorted_names[:10] %}
+{% set pct = (stats.count / max_name * 100) if max_name > 0 else 0 %}
+{% set width = 50 + pct * 0.5 %}
+{% set hue = 42 + loop.index0 * 22 %}
+<a class="pyramid-row" href="#" onclick="event.preventDefault();navigateTo('/wiki/search?q={{ name|urlencode }}&mode=fulltext')" title="{{ name|esc }} · ×{{ stats.count }}">
+    <span class="pyramid-rank">{{ loop.index }}</span>
+    <div class="pyramid-bar" style="width:{{ width|round(1) }}%;background:linear-gradient(90deg, hsl({{ hue }},70%,40%) 0%, hsl({{ hue }},75%,55%) 60%, hsl({{ hue }},80%,65%) 100%);">
+        <span>{{ icon('gift') }}</span>
+        <span style="overflow:hidden;text-overflow:ellipsis;">{{ name|esc }}</span>
+        <span style="margin-left:auto;font-weight:800;">×{{ stats.count }}</span>
+    </div>
+</a>
+{% endfor %}
+</div>
+
+{# Top 11-30 列表 #}
+{% if sorted_names|length > 10 %}
+<div class="section-band" style="margin-top:18px;">
+    <span class="band-icon">{{ icon('clipboard-list') }}</span>
+    <span class="band-title">排行 11 - {{ sorted_names|length }}</span>
+    <span class="band-line"></span>
+</div>
+<div class="mission-card" style="max-height:600px;overflow-y:auto;">
+    {% for name, stats in sorted_names[10:] %}
+    {% set pct = (stats.count / max_name * 100) if max_name > 0 else 0 %}
+    <div class="stat-bar-row">
+        <div style="flex:0 0 30px;text-align:center;color:var(--text-muted);font-weight:600;font-size:0.82rem;font-family:var(--font-mono,monospace);">{{ loop.index + 10 }}</div>
+        <div class="stat-bar-name" style="flex:0 0 130px;" title="{{ name|esc }}">{{ name|esc }}</div>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#9F7AFF66,#9F7AFF);"></div>
+        </div>
+        <div class="stat-bar-count" style="flex:0 0 80px;">×{{ stats.count }}</div>
+        <div style="flex:0 0 60px;color:var(--text-muted);font-size:0.72rem;text-align:right;">{{ stats.missions|length }}任务</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# 按版本统计 #}
+<div class="section-band" style="margin-top:20px;">
+    <span class="band-icon">{{ icon('calendar') }}</span>
+    <span class="band-title">按版本统计</span>
+    <span class="band-line"></span>
+</div>
+<div class="mission-card">
+    {% for ver, stats in sorted_versions %}
+    {% set pct = (stats.count / max_ver * 100) if max_ver > 0 else 0 %}
+    <div class="stat-bar-row">
+        <div class="stat-bar-name" style="flex:0 0 60px;color:#67C7FF;font-family:var(--font-mono,monospace);">v{{ ver|esc }}</div>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#67C7FF66,#67C7FF);"></div>
+        </div>
+        <div class="stat-bar-count" style="flex:0 0 80px;">×{{ stats.count }}</div>
+        <div style="flex:0 0 90px;color:var(--text-muted);font-size:0.72rem;text-align:right;">{{ stats.missions|length }}任务/{{ stats.types|length }}种</div>
+    </div>
+    {% endfor %}
+</div>
+
+{# 按分类统计 #}
+<div class="section-band" style="margin-top:20px;">
+    <span class="band-icon">{{ icon('folder') }}</span>
+    <span class="band-title">按分类统计</span>
+    <span class="band-line"></span>
+</div>
+<div class="mission-card">
+    {% for cat, stats in sorted_cats %}
+    {% set pct = (stats.count / max_cat * 100) if max_cat > 0 else 0 %}
+    <div class="stat-bar-row">
+        <div class="stat-bar-name" style="flex:0 0 110px;" title="{{ cat|esc }}">{{ cat|esc }}</div>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,#FF8AAE66,#FF8AAE);"></div>
+        </div>
+        <div class="stat-bar-count" style="flex:0 0 80px;">×{{ stats.count }}</div>
+        <div style="flex:0 0 90px;color:var(--text-muted);font-size:0.72rem;text-align:right;">{{ stats.missions|length }}任务/{{ stats.types|length }}种</div>
+    </div>
+    {% endfor %}
+</div>
+
+{# 详细列表 #}
+<div class="section-band" style="margin-top:20px;">
+    <span class="band-icon">{{ icon('clipboard-list') }}</span>
+    <span class="band-title">详细列表（按名称展开）</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ distinct_names }} 种奖励</span>
+</div>
+<div style="margin-top:8px;">
+{% for name, items in detail_by_name.items()|sort(attribute='1.0.count', reverse=true) %}
+    {% if loop.index <= 30 %}
+    <div class="custom-expander" id="reward-{{ loop.index }}">
+        <div class="custom-expander-header" onclick="toggleExpander('reward-{{ loop.index }}')">
+            <span class="custom-expander-arrow">▶</span>
+            <span style="color:var(--gold-light);font-weight:600;">{{ name|esc }}</span>
+            <span style="color:var(--text-muted);font-size:0.82rem;margin-left:auto;">×{{ items|sum(attribute='count') }} · {{ items|length }} 任务</span>
+        </div>
+        <div class="custom-expander-content">
+            <div class="grid-auto" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">
+            {% for item in items %}
+            <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ item.mission_id|esc }}')">
+                <span class="tile-icon">{{ icon('gift') }}</span>
+                <div class="tile-body">
+                    <div class="tile-title">{{ item.mission_title|esc }}</div>
+                    <div class="tile-meta">{{ item.category|esc }} · v{{ item.version|esc }} · ×{{ item.count }}</div>
+                </div>
+            </a>
+            {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endfor %}
+{% if detail_by_name|length > 30 %}
+<div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:12px;">...还有 {{ detail_by_name|length - 30 }} 种奖励未显示</div>
+{% endif %}
+</div>

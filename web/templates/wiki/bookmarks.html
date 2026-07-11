@@ -1,0 +1,83 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 书签收藏 — 时间轴 #}
+<div class="wiki-hero">
+    <h1>{{ icon('bookmark', 'icon-gold') }} 时光书签轴</h1>
+    <div class="sub">已收藏 {{ bookmarks|length }} 个任务 · 按时间倒序排列 · 沿星轨回溯剧情</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ bookmarks|length }}</div>
+        <div class="lbl">书签总数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ bookmarks|map(attribute='category')|unique|list|length }}</div>
+        <div class="lbl">涉及分类</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ bookmarks|map(attribute='version')|unique|list|length }}</div>
+        <div class="lbl">涉及版本</div>
+    </div>
+    <div class="wiki-stat-card is-pink">
+        <div class="num" style="font-size:0.9rem;line-height:1.4;">{{ bookmarks[0].title[:6] if bookmarks else '—' }}{% if bookmarks and bookmarks[0].title|length > 6 %}…{% endif %}</div>
+        <div class="lbl" style="font-size:0.6rem;">最新收藏</div>
+    </div>
+</div>
+
+{% if bookmarks|length == 0 %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('bookmark') }}</div>
+    <div class="empty-title">还没有任何书签</div>
+    <div class="empty-hint">在任务详情页点击「☆ 收藏」按钮即可加入书签</div>
+</div>
+{% else %}
+<div class="timeline-bookmarks">
+{% for b in bookmarks %}
+<a class="timeline-bookmark" id="bookmark-{{ b.mission_id|esc }}" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ b.mission_id|esc }}')">
+    <div class="bm-title">{{ icon('bookmark', 'icon-gold') }} {{ b.title|esc }}</div>
+    <div class="bm-meta">
+        <span>{{ icon('folder') }} {{ b.category|esc }}</span>
+        {% if b.version %}<span>{{ icon('calendar') }} v{{ b.version|esc }}</span>{% endif %}
+        <span>{{ icon('map') }} {{ b.chapter|esc }}{% if b.sub_chapter %} · {{ b.sub_chapter|esc }}{% endif %}</span>
+        {% if b.ts %}<span data-ts="{{ b.ts }}">{{ icon('clock') }} <span class="bm-ts">…</span></span>{% endif %}
+    </div>
+    {% if b.note %}<div class="bm-note">「{{ b.note|esc }}」</div>{% endif %}
+    <button class="tool-btn" style="position:absolute;right:14px;top:14px;padding:4px 10px;font-size:0.74rem;"
+            onclick="event.preventDefault();event.stopPropagation();"
+            hx-get="/api/bookmark/remove/{{ b.mission_id|esc }}"
+            hx-target="#bookmark-{{ b.mission_id|esc }}"
+            hx-swap="outerHTML"
+            hx-confirm="确认移除该书签？"
+            title="移除书签">{{ icon('x') }}</button>
+</a>
+{% endfor %}
+</div>
+
+<div style="text-align:center;margin-top:24px;">
+    <a class="tool-btn" href="#" onclick="event.preventDefault();if(confirm('确认清空所有书签？')){document.querySelectorAll('[id^=bookmark-]').forEach(function(el){var mid=el.id.replace('bookmark-','');fetch('/api/bookmark/remove/'+mid);el.style.transition='opacity 0.3s';el.style.opacity='0';setTimeout(function(){el.remove();},300);});}">{{ icon('trash') }} 清空所有书签</a>
+</div>
+
+<script>
+// Format timestamps as relative dates
+(function(){
+    var now = Date.now();
+    document.querySelectorAll('[data-ts]').forEach(function(el){
+        var ts = parseInt(el.getAttribute('data-ts'), 10);
+        if (!ts) return;
+        var d = new Date(ts * 1000);
+        var diff = (now - d.getTime()) / 1000;
+        var txt;
+        if (diff < 60) txt = '刚刚';
+        else if (diff < 3600) txt = Math.floor(diff/60) + ' 分钟前';
+        else if (diff < 86400) txt = Math.floor(diff/3600) + ' 小时前';
+        else if (diff < 86400*30) txt = Math.floor(diff/86400) + ' 天前';
+        else {
+            var y = d.getFullYear(), m = d.getMonth()+1, day = d.getDate();
+            txt = y + '-' + (m<10?'0':'') + m + '-' + (day<10?'0':'') + day;
+        }
+        var span = el.querySelector('.bm-ts');
+        if (span) span.textContent = txt;
+    });
+})();
+</script>
+{% endif %}

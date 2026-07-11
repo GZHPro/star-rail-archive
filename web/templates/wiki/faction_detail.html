@@ -1,0 +1,78 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 阵营详情 #}
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/factions')">阵营图鉴</a>
+        <span class="sep">›</span>
+        <span style="color:{{ faction_info.color }};">{{ faction_name|esc }}</span>
+    </div>
+</div>
+
+<div class="content-header" style="border-left:3px solid {{ faction_info.color }};">
+    <h1>{{ faction_info.icon }} {{ faction_name|esc }}</h1>
+    <div class="sub">{{ faction_info.desc|esc }}</div>
+</div>
+
+<div class="bento-grid">
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('users') }}</div>
+        <div class="stat-num" style="background:linear-gradient(135deg,{{ faction_info.color }},var(--hsr-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">{{ faction_info.members|length }}</div>
+        <div class="stat-desc">阵营成员</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('book-open') }}</div>
+        <div class="stat-num blue">{{ related_missions|length }}</div>
+        <div class="stat-desc">相关任务</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('target') }}</div>
+        <div class="stat-num pink" style="font-size:1.1rem;line-height:1.4;">{{ faction_info.path|esc }}</div>
+        <div class="stat-desc">代表命途</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-num green" style="font-size:1.1rem;line-height:1.4;">{{ faction_info.aeon|esc }}</div>
+        <div class="stat-desc">对应星神</div>
+    </div>
+</div>
+
+{# 阵营成员 #}
+<div class="section-band">
+    <span class="band-icon">{{ icon('users') }}</span>
+    <span class="band-title">阵营成员</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ faction_info.members|length }} 位</span>
+</div>
+<div class="char-grid">
+    {% for member in faction_info.members %}
+    {% set sty = member|char_style %}
+    <a class="char-card" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ member|urlencode }}')">
+        <div class="avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</div>
+        <div class="name">{{ member|esc }}</div>
+        <div class="count">{{ member_missions[member]|length if member in member_missions else 0 }} 任务</div>
+    </a>
+    {% endfor %}
+</div>
+
+{# 相关任务 #}
+{% if related_missions %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('book-open') }}</span>
+    <span class="band-title">相关任务</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ related_missions|length }} 个</span>
+</div>
+<div class="grid-auto">
+    {% for m in related_missions %}
+    <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ m.mission_id|esc }}')" >
+        <span class="tile-icon">{{ icon('book-open') }}</span>
+        <div class="tile-body">
+            <div class="tile-title">{{ m.title|esc }}</div>
+            <div class="tile-meta">{{ m.category|esc }} · v{{ m.version|esc }}{% if m.region %} · {{ m.region|esc }}{% endif %}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

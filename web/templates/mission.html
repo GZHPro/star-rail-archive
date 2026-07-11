@@ -1,0 +1,301 @@
+{% from "icons.html" import icon, icon_text %}
+{# 任务详情页片段（HTMX 替换 #content） #}
+<div class="mission-detail" data-mission-id="{{ mission.mission_id|esc }}">
+
+{# ===== 顶部工具栏 ===== #}
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <span class="text-blue">{{ mission.category|esc }}</span>
+        {% if mission.sub_chapter %}
+        <span class="sep">›</span>
+        <span class="text-purple">{{ mission.sub_chapter|esc }}</span>
+        {% endif %}
+        <span class="sep">›</span>
+        <span class="text-gold-light">{{ mission.title|esc }}</span>
+    </div>
+    <div class="toolbar-actions">
+        {% if is_visited %}
+        <span class="progress-pill">{{ icon('check') }} 已读</span>
+        {% endif %}
+        <div class="view-segmented">
+            <a class="seg-btn {% if view_mode != 'script' %}active{% endif %}" data-view="bubble"
+               href="#" onclick="event.preventDefault();switchView('{{ mission.mission_id|esc }}','bubble')">{{ icon('message-circle') }} 气泡</a>
+            <a class="seg-btn {% if view_mode == 'script' %}active{% endif %}" data-view="script"
+               href="#" onclick="event.preventDefault();switchView('{{ mission.mission_id|esc }}','script')">{{ icon('file-text') }} 剧本</a>
+        </div>
+        <a class="tool-btn" href="/api/export/{{ mission.mission_id|esc }}?fmt=md" target="_blank" title="导出 Markdown">{{ icon('file-text') }} MD</a>
+        <a class="tool-btn" href="/api/export/{{ mission.mission_id|esc }}?fmt=txt" target="_blank" title="导出纯文本">{{ icon('file') }} TXT</a>
+        {% include '_bookmark_button.html' %}
+    </div>
+</div>
+
+{# ===== Hero 大标题 ===== #}
+<div class="mission-hero">
+    <h1>{{ mission.title|esc }}</h1>
+    <div class="mh-subtitle">
+        {{ mission.chapter|esc }}{% if mission.sub_chapter %} · {{ mission.sub_chapter|esc }}{% endif %}
+    </div>
+</div>
+
+{# ===== 六格统计 ===== #}
+<div class="mission-stats">
+    {% if mission.category %}
+    <div class="mission-stat-item">
+        <span class="stat-num blue">{{ mission.category|esc }}</span>
+        <span class="stat-label">分类</span>
+    </div>
+    {% endif %}
+    {% if mission.region %}
+    <a class="mission-stat-item no-underline" href="#" onclick="event.preventDefault();navigateTo('/wiki/region/{{ mission.region|urlencode }}')">
+        <span class="stat-num blue">{{ mission.region|esc }}</span>
+        <span class="stat-label">地区</span>
+    </a>
+    {% endif %}
+    {% if mission.mission_type %}
+    <div class="mission-stat-item">
+        <span class="stat-num">{{ mission.mission_type|esc }}</span>
+        <span class="stat-label">类型</span>
+    </div>
+    {% endif %}
+    {% if mission.level %}
+    <div class="mission-stat-item">
+        <span class="stat-num gold">Lv.{{ mission.level }}</span>
+        <span class="stat-label">开放等级</span>
+    </div>
+    {% endif %}
+    {% if mission.version %}
+    <div class="mission-stat-item">
+        <span class="stat-num gold">v{{ mission.version|esc }}</span>
+        <span class="stat-label">版本</span>
+    </div>
+    {% endif %}
+    {% if blocks %}
+    <div class="mission-stat-item">
+        <span class="stat-num purple">{{ blocks|length }}</span>
+        <span class="stat-label">对话段数</span>
+    </div>
+    {% endif %}
+</div>
+
+{# ===== 统一信息卡片 ===== #}
+<div class="mission-info-card">
+    {% if mission.description %}
+    <div class="detail-block">
+        <div class="detail-label">{{ icon('clipboard-list') }} 任务描述</div>
+        <div class="detail-text">{{ mission.description|esc }}</div>
+    </div>
+    {% endif %}
+
+    {% if rewards %}
+    <div class="detail-block">
+        <div class="detail-label">{{ icon('gift') }} 奖励</div>
+        <div>
+            {% for it in rewards %}
+            {% if it.count %}<span class="reward-pill">{{ it.name|esc }} × {{ it.count }}</span>
+            {% else %}<span class="reward-pill">{{ it.name|esc }}</span>{% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% elif mission.rewards %}
+    <div class="detail-block">
+        <div class="detail-label">{{ icon('gift') }} 奖励</div>
+        <div><span class="reward-pill">{{ mission.rewards|esc }}</span></div>
+    </div>
+    {% endif %}
+
+    {% if mission.cast or speakers %}
+    <div class="detail-block">
+        <div class="detail-label">{{ icon('users') }} 出场角色</div>
+        <div>
+            {% if mission.cast %}<span class="cast-pill">{{ mission.cast|esc }}</span>{% endif %}
+            {% for s in speakers[:18] %}
+            <a class="cast-pill no-underline cursor-pointer" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ s|urlencode }}')">{{ s|esc }}</a>
+            {% endfor %}
+            {% if speakers|length > 18 %}<span class="cast-pill">+{{ speakers|length - 18 }}</span>{% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{# ===== 剧情梗概（默认展开） ===== #}
+{% if mission.summary %}
+<details class="wiki-collapse" open style="margin-top:0;">
+<summary>{{ icon('scroll-text') }} 剧情梗概</summary>
+<div class="collapse-body">
+    <div style="color:var(--hsr-text-dim);line-height:1.85;white-space:pre-wrap;font-size:0.9rem;font-style:italic;">
+        {{ mission.summary|esc }}
+    </div>
+</div>
+</details>
+{% endif %}
+
+{# ===== 剧情内容（始终可见） ===== #}
+{% if blocks %}
+<div class="dialogue-area">
+    {# 搜索 + 角色筛选 #}
+    <div class="mission-filter-bar">
+        <input type="text" id="mission-search-input" placeholder="🔍 在本任务中搜索..."
+               value="{{ search_query|esc if search_query is defined else '' }}"
+               oninput="var v=this.value;var mid='{{ mission.mission_id|esc }}';clearTimeout(window._ms_timer);window._ms_timer=setTimeout(function(){applyMissionFilter(mid);},500);">
+        <div class="fx-dropdown" data-mid="{{ mission.mission_id|esc }}">
+            <button type="button" class="fx-dropdown-trigger">
+                <span class="fx-dropdown-label">全部角色</span>
+                <svg class="fx-dropdown-arrow" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="fx-dropdown-menu">
+                <div class="fx-dropdown-item active" data-value="">全部角色</div>
+                {% for s in speakers %}
+                <div class="fx-dropdown-item" data-value="{{ s|esc }}" {% if filter_speaker == s %}data-preselect="1"{% endif %}>{{ s|esc }}</div>
+                {% endfor %}
+            </div>
+            <input type="hidden" name="filter-speaker" value="{{ filter_speaker|esc if filter_speaker is defined else '' }}">
+        </div>
+        {% if filter_speaker or search_query %}
+        <a class="tool-btn" href="#" onclick="event.preventDefault();var sp=document.querySelector('[name=\'filter-speaker\']');if(sp)sp.value='';var sq=document.getElementById('mission-search-input');if(sq)sq.value='';applyMissionFilter('{{ mission.mission_id|esc }}')">{{ icon('x') }} 清除筛选</a>
+        {% endif %}
+        <span style="font-size:0.78rem;color:var(--hsr-text-muted);margin-left:auto;">共 {{ blocks|length }} 段</span>
+    </div>
+
+    {% if view_mode == 'script' %}
+        {# === 剧本视图 === #}
+        <div class="dialogue-stream">
+        {% set ns = namespace(open_stream=false) %}
+        {% for b in blocks %}
+            {% if b.kind == 'section_header' %}
+                {% if ns.open_stream %}</div><div class="dialogue-stream">{% endif %}
+                <div class="section-header"><span>◆ {{ b.text|esc }} ◆</span></div>
+                {% set ns.open_stream = false %}
+            {% elif b.kind == 'scene' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                <div class="scene-card"><span>{{ icon('film') }} {{ b.text|esc }}</span></div>
+            {% elif b.kind == 'narration' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                <div class="script-line narration"><span class="sl-text">{{ b.text_hl|safe if b.text_hl else b.text|fmt|safe }}</span></div>
+            {% elif b.kind == 'dialogue' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                {% set sty = b.speaker|char_style %}
+                <div class="script-line dialogue">
+                    <span class="sl-name" style="color:{{ sty.color }};">{{ b.speaker|esc }}</span>
+                    <span class="sl-text">{{ b.text_hl|safe if b.text_hl else b.text|fmt|safe }}</span>
+                </div>
+            {% elif b.kind == 'choices' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                <div class="dialogue-choices" id="{{ b.id }}">
+                    {% for ch_text in b.choices %}
+                    {% set resp = b.responses[loop.index0] %}
+                    {% set resp_id = b.id ~ '_r' ~ loop.index0 %}
+                    <div class="dialogue-choice" onclick="toggleChoice('{{ b.id }}','{{ resp_id }}',event)">
+                        {{ b.choices_hl[loop.index0]|safe if b.choices_hl is defined else ch_text|fmt|safe }}
+                    </div>
+                    <div class="dialogue-choice-responses" id="{{ resp_id }}" style="display:none;">
+                        <div class="dialogue-choice-label">回应：</div>
+                        {% for r in resp %}
+                        {% if b.responses_hl is defined %}
+                        <div style="margin:6px 0;padding-left:6px;"><span style="color:var(--hsr-gold);font-weight:500;">{{ r.speaker|esc }}：</span><span style="color:var(--hsr-text-dim);">{{ r.text_hl|safe }}</span></div>
+                        {% else %}
+                        <div style="margin:6px 0;padding-left:6px;"><span style="color:var(--hsr-gold);font-weight:500;">{{ r.speaker|esc }}：</span><span style="color:var(--hsr-text-dim);">{{ r.text|fmt|safe }}</span></div>
+                        {% endif %}
+                        {% else %}
+                        <div style="color:var(--hsr-text-muted);font-size:0.82rem;">（无回应）</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        </div>
+    {% else %}
+        {# === 气泡视图 === #}
+        {% set ns = namespace(open_stream=false) %}
+        {% for b in blocks %}
+            {% if b.kind == 'section_header' %}
+                {% if ns.open_stream %}</div>{% set ns.open_stream = false %}{% endif %}
+                <div class="section-header"><span>◆ {{ b.text|esc }} ◆</span></div>
+            {% elif b.kind == 'scene' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                <div class="scene-card"><span>{{ icon('film') }} {{ b.text|esc }}</span></div>
+            {% elif b.kind == 'narration' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                <div class="narration-bubble">{{ b.text_hl|safe if b.text_hl else b.text|fmt|safe }}</div>
+            {% elif b.kind == 'dialogue' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                {% set sty = b.speaker|char_style %}
+                <div class="dialogue-row" style="--char-color: {{ sty.color }}; --char-glow: {{ sty.color }}33;">
+                    <div class="dialogue-avatar" style="background:{{ sty.bg }}; color:{{ sty.color }};">{{ sty.initial }}</div>
+                    <div class="dialogue-body">
+                        <a class="dialogue-name" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ b.speaker|urlencode }}')" style="color:{{ sty.color }};">{{ b.speaker|esc }}</a>
+                        <div class="dialogue-bubble"><span>{{ b.text_hl|safe if b.text_hl else b.text|fmt|safe }}</span></div>
+                    </div>
+                </div>
+            {% elif b.kind == 'choices' %}
+                {% if not ns.open_stream %}<div class="dialogue-stream">{% set ns.open_stream = true %}{% endif %}
+                <div class="dialogue-choices" id="{{ b.id }}">
+                    {% for ch_text in b.choices %}
+                    {% set resp = b.responses[loop.index0] %}
+                    {% set resp_id = b.id ~ '_r' ~ loop.index0 %}
+                    <div class="dialogue-choice" onclick="toggleChoice('{{ b.id }}','{{ resp_id }}',event)">
+                        {{ b.choices_hl[loop.index0]|safe if b.choices_hl is defined else ch_text|fmt|safe }}
+                    </div>
+                    <div class="dialogue-choice-responses" id="{{ resp_id }}" style="display:none;">
+                        <div class="dialogue-choice-label">回应：</div>
+                        {% for r in resp %}
+                        {% if b.responses_hl is defined %}
+                        <div style="margin:6px 0;padding-left:6px;"><span style="color:var(--hsr-gold);font-weight:500;">{{ r.speaker|esc }}：</span><span style="color:var(--hsr-text-dim);">{{ r.text_hl|safe }}</span></div>
+                        {% else %}
+                        <div style="margin:6px 0;padding-left:6px;"><span style="color:var(--hsr-gold);font-weight:500;">{{ r.speaker|esc }}：</span><span style="color:var(--hsr-text-dim);">{{ r.text|fmt|safe }}</span></div>
+                        {% endif %}
+                        {% else %}
+                        <div style="color:var(--hsr-text-muted);font-size:0.82rem;">（无回应）</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endfor %}
+        {% if ns.open_stream %}</div>{% endif %}
+    {% endif %}
+</div>
+{% else %}
+<div class="empty-state" style="margin-top:14px;">
+    <div class="empty-icon">{{ icon('scroll-text') }}</div>
+    <div class="empty-title">该任务暂无剧情内容</div>
+    <div class="empty-hint">可能仅有元信息（描述、奖励等），未提供对话脚本。</div>
+</div>
+{% endif %}
+
+{# ===== 底部翻页 ===== #}
+<div class="prevnext">
+    {% if prev_mission %}
+    <a class="prevnext-btn prev" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ prev_mission.mission_id|esc }}')">
+        <span class="prevnext-arrow">←</span>
+        <span class="prevnext-title">{{ prev_mission.title|esc }}</span>
+    </a>
+    {% else %}
+    <span class="prevnext-btn prev disabled"><span class="prevnext-arrow">←</span><span class="prevnext-title">已是第一个</span></span>
+    {% endif %}
+
+    <div class="prevnext-progress">
+        <span class="progress-num">{{ visited_count }} / {{ missions_count }}</span>
+        <span class="progress-label">阅读进度</span>
+    </div>
+
+    {% if next_mission %}
+    <a class="prevnext-btn next" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ next_mission.mission_id|esc }}')">
+        <span class="prevnext-title">{{ next_mission.title|esc }}</span>
+        <span class="prevnext-arrow">→</span>
+    </a>
+    {% else %}
+    <span class="prevnext-btn next disabled"><span class="prevnext-title">已是最后一个</span><span class="prevnext-arrow">→</span></span>
+    {% endif %}
+</div>
+
+</div>{# /mission-detail #}
+
+<script>
+(function(){
+    var sel = document.getElementById('mission-select');
+    if (sel) sel.value = '{{ mission.mission_id|esc }}';
+})();
+</script>

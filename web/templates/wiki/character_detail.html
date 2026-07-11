@@ -1,0 +1,136 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 角色详情 #}
+<span data-character="{{ char_name|esc }}" hidden></span>
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/characters')">角色索引</a>
+        <span class="sep">›</span>
+        <span style="color:{{ sty.color }};">{{ char_name|esc }}</span>
+    </div>
+    <div class="toolbar-actions">
+        {% if story %}
+        <a class="tool-btn" href="#" onclick="event.preventDefault();navigateTo('/wiki/character-story/{{ char_name|urlencode }}')">{{ icon('book-open') }} 角色故事</a>
+        {% endif %}
+    </div>
+</div>
+
+{# 角色头部卡片 #}
+<div class="mission-card" class="text-center" style="padding:24px 20px;">
+    <div style="width:80px;height:80px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2rem;color:#fff;background:{{ sty.bg }};border:3px solid {{ sty.color }};box-shadow:0 0 16px {{ sty.color }}44;">
+        {{ sty.initial }}
+    </div>
+    <div style="font-size:1.6rem;font-weight:700;color:{{ sty.color }};margin-bottom:6px;">{{ char_name|esc }}</div>
+    {% if info and info.full_name %}
+    <div style="color:var(--hsr-text-muted);font-size:0.85rem;margin-bottom:10px;letter-spacing:0.08em;">{{ info.full_name|esc }}</div>
+    {% endif %}
+    {% if info and info.intro %}
+    <div style="color:var(--hsr-text-dim);font-size:0.92rem;line-height:1.7;max-width:600px;margin:0 auto;">{{ info.intro|esc }}</div>
+    {% endif %}
+</div>
+
+{# 统计卡片 #}
+<div class="bento-grid fx-stagger">
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('message-circle') }}</div>
+        <div class="stat-num">{{ dialogue_count }}</div>
+        <div class="stat-desc">台词数量</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('book-open') }}</div>
+        <div class="stat-num blue">{{ mission_count }}</div>
+        <div class="stat-desc">出场任务</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('handshake') }}</div>
+        <div class="stat-num pink">{{ co_occurrences|length }}</div>
+        <div class="stat-desc">共演角色</div>
+    </div>
+    {% if info and info.faction %}
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('swords') }}</div>
+        <div class="stat-num green" style="font-size:1rem;line-height:1.4;">{{ info.faction|esc }}</div>
+        <div class="stat-desc">所属阵营</div>
+    </div>
+    {% endif %}
+</div>
+
+{# 角色元信息 #}
+{% if info %}
+<div class="mission-card">
+    <h2 style="color:var(--hsr-gold);border-left:3px solid var(--hsr-gold);padding-left:0.75rem;margin:0 0 10px !important;font-size:1.1rem !important;border-bottom:none;">{{ icon('clipboard-list') }} 角色档案</h2>
+    <div class="meta-row" style="gap:8px 28px;">
+        {% if info.full_name %}<div><span class="meta-label">全名</span><span class="meta-value">{{ info.full_name|esc }}</span></div>{% endif %}
+        {% if info.faction %}<div><span class="meta-label">阵营</span><a class="meta-value blue" href="#" onclick="event.preventDefault();navigateTo('/wiki/faction/{{ info.faction|urlencode }}')">{{ info.faction|esc }}</a></div>{% endif %}
+        {% if info.path %}<div><span class="meta-label">命途</span><span class="meta-value gold">{{ info.path|esc }}</span></div>{% endif %}
+        {% if info.element %}<div><span class="meta-label">属性</span><span class="meta-value">{{ info.element|esc }}</span></div>{% endif %}
+    </div>
+</div>
+{% endif %}
+
+{# 经典台词 #}
+{% if top_lines %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('message-circle') }}</span>
+    <span class="band-title">经典台词</span>
+    <span class="band-line"></span>
+    <span class="band-count">最长 5 句</span>
+</div>
+<div class="mission-card" >
+    {% for d in top_lines %}
+    <div class="dialogue-row" style="margin:8px 0;">
+        <div class="dialogue-avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</div>
+        <div class="dialogue-body">
+            <div class="dialogue-name">
+                <a href="#" onclick="event.preventDefault();navigateTo('/mission/{{ d.mission_id|esc }}')" style="color:{{ sty.color }};text-decoration:none;">
+                    来自《{{ d.title|esc }}》
+                </a>
+            </div>
+            <div class="dialogue-bubble"><span>{{ d.text|fmt|safe }}</span></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# 共演角色 #}
+{% if co_occurrences %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('handshake') }}</span>
+    <span class="band-title">共演角色</span>
+    <span class="band-line"></span>
+    <span class="band-count">前 {{ co_occurrences|length }} 位</span>
+</div>
+<div class="char-grid fx-stagger-right">
+    {% for c in co_occurrences %}
+    {% set csty = c.name|char_style %}
+    <a class="char-card" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ c.name|urlencode }}')">
+        <div class="avatar" style="background:{{ csty.bg }};color:{{ csty.color }};">{{ csty.initial }}</div>
+        <div class="name">{{ c.name|esc }}</div>
+        <div class="count">共演 {{ c.count }} 次</div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# 出场任务 #}
+{% if char_missions %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('book-open') }}</span>
+    <span class="band-title">出场任务</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ mission_count }} 个任务</span>
+</div>
+<div class="grid-auto fx-stagger-right">
+    {% for d in char_missions %}
+    <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ d.mission_id|esc }}')" >
+        <span class="tile-icon">{{ icon('book-open') }}</span>
+        <div class="tile-body">
+            <div class="tile-title">{{ d.title|esc }}</div>
+            <div class="tile-meta">{{ d.category|esc }} · v{{ d.version|esc }} · {{ d.dialogue_count }} 句台词</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

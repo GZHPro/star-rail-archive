@@ -1,0 +1,141 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 全文搜索 — 全屏探针 #}
+<div class="wiki-hero">
+    <h1>{{ icon('search', 'icon-gold') }} 全文探针搜索</h1>
+    <div class="sub">在所有任务中查找角色台词、任务描述、剧情片段 · 命中关键词高亮</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ total_results if query else '—' }}</div>
+        <div class="lbl">命中结果</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ grouped|length if query else '—' }}</div>
+        <div class="lbl">命中任务</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ mode|esc if mode else 'fulltext' }}</div>
+        <div class="lbl" style="font-size:0.62rem;">当前模式</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">4</div>
+        <div class="lbl">搜索模式</div>
+    </div>
+</div>
+
+<div class="probe-search">
+    <form id="search-form" onsubmit="event.preventDefault();doSearch()">
+        <div class="probe-input-wrap">
+            <span style="color:var(--gold);">{{ icon('search') }}</span>
+            <input type="text" id="search-query" class="probe-input" placeholder="输入搜索关键词，回车开始探针..."
+                   value="{{ query|esc }}" autofocus>
+            <button type="submit" class="sb-btn primary" style="width:auto;padding:8px 18px;">{{ icon('search') }} 探针</button>
+        </div>
+        <div class="probe-mode-tabs">
+            <button type="button" class="probe-mode-tab {% if mode == 'fulltext' %}active{% endif %}" onclick="setMode('fulltext')">{{ icon('library') }} 全文</button>
+            <button type="button" class="probe-mode-tab {% if mode == 'dialogue' %}active{% endif %}" onclick="setMode('dialogue')">{{ icon('message-circle') }} 台词</button>
+            <button type="button" class="probe-mode-tab {% if mode == 'mission_name' %}active{% endif %}" onclick="setMode('mission_name')">{{ icon('bookmark') }} 任务名</button>
+            <button type="button" class="probe-mode-tab {% if mode == 'character' %}active{% endif %}" onclick="setMode('character')">{{ icon('user') }} 按角色</button>
+        </div>
+    </form>
+</div>
+
+<script>
+function setMode(m) {
+    var q = document.getElementById('search-query').value.trim();
+    var params = new URLSearchParams();
+    params.set('mode', m);
+    if (q) params.set('q', q);
+    navigateTo('/wiki/search?' + params.toString());
+}
+function doSearch() {
+    var q = document.getElementById('search-query').value.trim();
+    var mode = '{{ mode|esc if mode is defined else "fulltext" }}';
+    var params = new URLSearchParams();
+    params.set('q', q);
+    params.set('mode', mode);
+    navigateTo('/wiki/search?' + params.toString());
+}
+// keyboard shortcut: '/' focuses search
+document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        document.getElementById('search-query').focus();
+    }
+});
+</script>
+
+{% if query %}
+{% if total_results == 0 %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('search') }}</div>
+    <div class="empty-title">未找到「{{ query|esc }}」相关结果</div>
+    <div class="empty-hint">试试其他关键词，或切换搜索模式</div>
+</div>
+{% else %}
+
+{# 命中任务分布概览 #}
+<div class="section-band" style="margin-top:18px;">
+    <span class="band-icon">{{ icon('bar-chart') }}</span>
+    <span class="band-title">命中任务分布</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ grouped|length }} 个任务</span>
+</div>
+<div class="mission-card" style="max-height:340px;overflow-y:auto;">
+    <div class="grid-auto" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;">
+        {% for mid, items in grouped[:30] %}
+        {% set m = items[0] %}
+        <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ mid|esc }}')">
+            <span class="tile-icon">{{ icon('book-open') }}</span>
+            <div class="tile-body">
+                <div class="tile-title">{{ m.title|fmt_hl(query)|safe }}</div>
+                <div class="tile-meta">{{ m.category|esc }} · {{ items|length }} 条命中</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% if grouped|length > 30 %}
+    <div style="text-align:center;color:var(--text-muted);font-size:0.82rem;padding:12px;">...还有 {{ grouped|length - 30 }} 个任务未显示</div>
+    {% endif %}
+</div>
+
+{# 详细命中结果 #}
+<div class="section-band" style="margin-top:20px;">
+    <span class="band-icon">{{ icon('scroll-text') }}</span>
+    <span class="band-title">详细命中</span>
+    <span class="band-line"></span>
+    <span class="band-count">前 {{ results|length }} 条</span>
+</div>
+<div class="probe-results" style="max-height:1400px;overflow-y:auto;padding-right:4px;">
+{% for r in results %}
+<a class="probe-result-item" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ r.mission_id|esc }}')">
+    <div class="title">
+        {% if r.category %}<span style="color:var(--blue);font-size:0.78rem;">{{ r.category|esc }}</span><span style="color:var(--text-muted);margin:0 4px;font-size:0.78rem;">›</span>{% endif %}
+        {{ r.title|fmt_hl(query)|safe }}
+        <span style="color:var(--text-muted);font-size:0.78rem;">— {{ r.chapter|esc }}</span>
+    </div>
+    <div class="snippet">
+        {% if r.line_kind == 'scene' %}
+            <span style="color:var(--purple);font-size:0.72rem;margin-right:4px;padding:1px 6px;border-radius:var(--r-pill);background:rgba(167,139,250,0.12);">场景</span>
+        {% elif r.line_kind == 'section_header' %}
+            <span style="color:var(--gold);font-size:0.72rem;margin-right:4px;padding:1px 6px;border-radius:var(--r-pill);background:rgba(232,197,71,0.12);">段落</span>
+        {% elif r.line_kind == 'narration' %}
+            <span style="color:var(--text-dim);font-size:0.72rem;margin-right:4px;padding:1px 6px;border-radius:var(--r-pill);background:rgba(255,255,255,0.05);">旁白</span>
+        {% elif r.line_kind == 'meta' %}
+            <span style="color:var(--blue);font-size:0.72rem;margin-right:4px;padding:1px 6px;border-radius:var(--r-pill);background:rgba(94,180,255,0.12);">任务</span>
+        {% endif %}
+        {% if r.speaker %}<span class="speaker">{{ r.speaker|fmt_hl(query)|safe }}：</span>{% endif %}
+        {{ r.snippet|fmt_hl(query)|safe }}
+    </div>
+</a>
+{% endfor %}
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('search') }}</div>
+    <div class="empty-title">开始你的星海探针</div>
+    <div class="empty-hint">输入关键词，按 <code style="background:rgba(232,197,71,0.1);padding:2px 6px;border-radius:4px;color:var(--gold-light);">/</code> 快速聚焦</div>
+</div>
+{% endif %}

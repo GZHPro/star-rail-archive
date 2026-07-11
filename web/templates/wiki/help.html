@@ -1,0 +1,247 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 使用帮助 — 交互式引导 #}
+<div class="wiki-hero">
+    <h1>{{ icon('help-circle', 'icon-gold') }} 交互式引导</h1>
+    <div class="sub">星穹铁道剧情档案室 · 完整功能指南 · 八大分区助你启程</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">8</div>
+        <div class="lbl">功能分区</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">585+</div>
+        <div class="lbl">任务档案</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">11</div>
+        <div class="lbl">阵营阵营</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">9</div>
+        <div class="lbl">命途星神</div>
+    </div>
+</div>
+
+{# 快速导航 #}
+<div class="mission-card" style="margin-bottom:18px;">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <a class="sb-btn" href="#browse" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('browse').scrollIntoView({behavior:'smooth'})">{{ icon('book-open') }} 浏览剧情</a>
+        <a class="sb-btn" href="#search" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('search').scrollIntoView({behavior:'smooth'})">{{ icon('search') }} 搜索</a>
+        <a class="sb-btn" href="#characters" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('characters').scrollIntoView({behavior:'smooth'})">{{ icon('user') }} 角色</a>
+        <a class="sb-btn" href="#wiki" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('wiki').scrollIntoView({behavior:'smooth'})">{{ icon('map') }} Wiki</a>
+        <a class="sb-btn" href="#ai" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('ai').scrollIntoView({behavior:'smooth'})">{{ icon('bot') }} AI</a>
+        <a class="sb-btn" href="#bookmarks" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('bookmarks').scrollIntoView({behavior:'smooth'})">{{ icon('bookmark') }} 书签</a>
+        <a class="sb-btn" href="#export" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('export').scrollIntoView({behavior:'smooth'})">{{ icon('download') }} 导出</a>
+        <a class="sb-btn" href="#updater" style="width:auto;padding:6px 14px;font-size:0.82rem;" onclick="event.preventDefault();document.getElementById('updater').scrollIntoView({behavior:'smooth'})">{{ icon('refresh-cw') }} 数据更新</a>
+    </div>
+</div>
+
+{# ===== 1. 浏览剧情 ===== #}
+<div class="help-section" id="browse">
+    <div class="help-section-title">{{ icon('book-open', 'icon-gold') }} 一、浏览剧情</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('panel-left') }}</span>
+        <span class="help-desc"><strong>侧栏导航</strong> — 按「分类 ▶ 子章节 ▶ 任务」三级结构展示全部 585+ 个任务，支持按分类/地区/版本过滤，已访问任务显示 {{ icon('check') }} 标记。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('panel-right') }}</span>
+        <span class="help-desc"><strong>双视图模式</strong> — 气泡视图（仿游戏对话框，不同角色不同配色）与剧本视图（紧凑排版）一键切换。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('clipboard-list') }}</span>
+        <span class="help-desc"><strong>任务元信息</strong> — 每个任务顶部展示地区、类型、开放等级、版本号、奖励物品、出场角色；底部「上一个/下一个」按钮同分类翻页。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">Ctrl+F</span>
+        <span class="help-desc"><strong>任务内搜索</strong> — 在任务详情页按 <code>Ctrl+F</code> 或点击搜索图标，输入关键词后页面内所有命中位置高亮显示。</span>
+    </div>
+</div>
+
+{# ===== 2. 搜索功能 ===== #}
+<div class="help-section" id="search">
+    <div class="help-section-title">{{ icon('search', 'icon-gold') }} 二、搜索功能</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('search') }}</span>
+        <span class="help-desc"><strong>侧栏快捷搜索</strong> — 输入关键词后弹出下拉结果，支持任务名、角色名、台词匹配。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('library') }}</span>
+        <span class="help-desc"><strong>全文模式</strong> — 标题+描述+梗概+对话+旁白全量搜索。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('message-circle') }}</span>
+        <span class="help-desc"><strong>台词模式</strong> — 仅搜索角色对话原文。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('bookmark') }}</span>
+        <span class="help-desc"><strong>任务名模式</strong> — 仅匹配任务标题。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('user') }}</span>
+        <span class="help-desc"><strong>角色模式</strong> — 选择角色名列出全部相关任务。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">/</span>
+        <span class="help-desc"><strong>快捷键聚焦</strong> — 在搜索页按 <code>/</code> 键快速聚焦搜索输入框。</span>
+    </div>
+</div>
+
+{# ===== 3. 角色功能 ===== #}
+<div class="help-section" id="characters">
+    <div class="help-section-title">{{ icon('user', 'icon-gold') }} 三、角色功能</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('users') }}</span>
+        <span class="help-desc"><strong>角色索引</strong> — 所有角色按对话数排序的卡牌翻转矩阵，悬停翻转查看阵营/命途信息。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('bar-chart') }}</span>
+        <span class="help-desc"><strong>角色统计 Top 50</strong> — 竞技场颁奖台 + 赛道条形图，前三名领奖台，4-50 名动态赛道。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('book-open') }}</span>
+        <span class="help-desc"><strong>角色故事</strong> — 完整角色传记档案，可在角色详情页跳转查看。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('link') }}</span>
+        <span class="help-desc"><strong>关系网络</strong> — 星座式 SVG 力导向图，节点为角色，连线表示同任务共现，可拖拽交互。</span>
+    </div>
+</div>
+
+{# ===== 4. Wiki 图鉴 ===== #}
+<div class="help-section" id="wiki">
+    <div class="help-section-title">{{ icon('map', 'icon-gold') }} 四、Wiki 图鉴</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('calendar') }}</span>
+        <span class="help-desc"><strong>时间线</strong> — 全游戏版本更新时间线，按版本排列任务分布。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('map') }}</span>
+        <span class="help-desc"><strong>星轨地图</strong> — 6 大地区以圆形轨道围绕星穹列车排列，点击行星查看详情。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('swords') }}</span>
+        <span class="help-desc"><strong>阵营徽章墙</strong> — 11 大阵营徽章翻转卡片，悬停查看阵营简介与命途星神。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('target') }}</span>
+        <span class="help-desc"><strong>命途星神光环</strong> — 9 大命途旋转光环卡片，每条命途对应一位星神。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('gift') }}</span>
+        <span class="help-desc"><strong>奖励金字塔</strong> — 全任务奖励统计，金字塔展示 Top 10，按物品/版本/分类三维度展示。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('library') }}</span>
+        <span class="help-desc"><strong>3D 书架</strong> — 游戏内书籍全集以 3D 环形书架陈列，按分类/地区浏览，点击书脊翻阅。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('book-open') }}</span>
+        <span class="help-desc"><strong>星海纪闻</strong> — 古卷展开式世界设定集：星海纪闻/专有名词/互动文本/过场提示。</span>
+    </div>
+</div>
+
+{# ===== 5. AI 问答 ===== #}
+<div class="help-section" id="ai">
+    <div class="help-section-title">{{ icon('bot', 'icon-gold') }} 五、AI 问答</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('bot') }}</span>
+        <span class="help-desc"><strong>内置工具集</strong> — AI 助手内置 13 个工具函数，自动查询任务数据、角色信息、对话原文等上下文后给出回答。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('settings') }}</span>
+        <span class="help-desc"><strong>多提供商</strong> — 支持 OpenAI / 智谱 / DeepSeek / Kimi / 自定义，API Key 使用 PBKDF2-HMAC-SHA256 加密存储。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('message-circle') }}</span>
+        <span class="help-desc"><strong>示例提问</strong> — 「开拓任务中丹恒出场了多少次？」「卡芙卡在哪些任务中出现过？」「星核是什么？」「匹诺康尼篇的主要剧情概括」</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('check-circle') }}</span>
+        <span class="help-desc"><strong>测试连接</strong> — 配置完成后点击「测试连接」验证 API Key 与端点有效性。</span>
+    </div>
+</div>
+
+{# ===== 6. 书签与导出 ===== #}
+<div class="help-section" id="bookmarks">
+    <div class="help-section-title">{{ icon('bookmark', 'icon-gold') }} 六、书签与收藏</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('bookmark') }}</span>
+        <span class="help-desc"><strong>任务书签</strong> — 任何任务页面点击右上角 {{ icon('bookmark') }} 图标即可加入书签，可附带备注。书签页以时光轴形式呈现。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('heart') }}</span>
+        <span class="help-desc"><strong>角色收藏</strong> — 在角色详情页点击 {{ icon('heart') }} 收藏角色，方便快速追踪关注的角色。</span>
+    </div>
+</div>
+
+<div class="help-section" id="export">
+    <div class="help-section-title">{{ icon('download', 'icon-gold') }} 七、数据导出</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('file-text') }}</span>
+        <span class="help-desc"><strong>任务导出</strong> — 任务页面底部 → 导出 Markdown / TXT。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('clipboard-list') }}</span>
+        <span class="help-desc"><strong>搜索结果导出</strong> — 搜索页结果区域 → 导出 Markdown / TXT。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('message-circle') }}</span>
+        <span class="help-desc"><strong>角色台词导出</strong> — 角色详情页 → 导出全部台词。</span>
+    </div>
+</div>
+
+{# ===== 7. 数据更新 ===== #}
+<div class="help-section" id="updater">
+    <div class="help-section-title">{{ icon('refresh-cw', 'icon-gold') }} 八、数据更新</div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('refresh-cw') }}</span>
+        <span class="help-desc"><strong>三种启动方式</strong> — GUI 模式（图形界面）/ 正式更新（命令行全量）/ 测试模式（写入 data_test/，不碰生产数据）。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('check') }}</span>
+        <span class="help-desc"><strong>增量更新</strong> — 默认对比链接索引，只爬新增页面；可切换至全量刷新；支持选择性更新任务/书籍/百科。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('history') }}</span>
+        <span class="help-desc"><strong>断点续爬</strong> — 按 Ctrl+C 中断后，下次运行自动从断点恢复；更新前自动备份旧文件至 data/backup/。</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('download') }}</span>
+        <span class="help-desc"><strong>更新内容</strong> — 任务剧情（7 个分类页全任务）/ 书架读物（全部游戏内书籍）/ 百科词条（星海纪闻/专有名词/互动文本/过场提示）。</span>
+    </div>
+</div>
+
+{# ===== 8. 快捷键 ===== #}
+<div class="help-section" id="shortcuts">
+    <div class="help-section-title">{{ icon('key', 'icon-gold') }} 快捷键与技巧</div>
+    <div class="help-item">
+        <span class="help-key">/</span>
+        <span class="help-desc">在搜索页快速聚焦搜索输入框</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">Ctrl+F</span>
+        <span class="help-desc">在任务详情页激活页内搜索，命中关键词高亮</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">←/→</span>
+        <span class="help-desc">在 3D 书架页左右键切换上一本/下一本书脊</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('star') }}</span>
+        <span class="help-desc">首页命令面板可搜索任务、角色、Wiki 页面；「继续阅读」按钮回到上次位置</span>
+    </div>
+    <div class="help-item">
+        <span class="help-key">{{ icon('refresh-cw') }}</span>
+        <span class="help-desc">侧栏「重载」按钮或访问 <code>/api/reload</code> 重载数据；<code>/api/selfcheck</code> 查看健康状态</span>
+    </div>
+</div>
+
+<div class="mission-card" style="background:rgba(232,197,71,0.08);border-color:rgba(232,197,71,0.3);margin-top:8px;">
+    <p style="margin:0;color:var(--gold-light);font-size:0.86rem;line-height:1.7;">
+        {{ icon('lightbulb', 'icon-gold') }} <strong>首次使用建议</strong>：先浏览「星海纪闻」页面了解世界观设定，
+        然后通过「角色」页面查看喜欢的角色，
+        最后从侧栏任务列表开始阅读具体剧情。
+    </p>
+</div>

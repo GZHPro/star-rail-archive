@@ -1,0 +1,35 @@
+{# 搜索结果列表（HTMX 替换 #search-results 内部） #}
+{% if not query %}
+<div class="sr-empty">输入关键词搜索任务或对白</div>
+{% elif results|length == 0 %}
+<div class="sr-empty">
+    未找到「{{ query|esc }}」相关结果
+</div>
+{% else %}
+<div style="font-size:0.7rem; color:var(--hsr-text-muted); margin-bottom:4px; padding:0 2px;">
+    找到 {{ results|length }} 条结果
+</div>
+{% for r in results %}
+<a class="search-result"
+   href="#"
+   onclick="event.preventDefault();navigateTo('/mission/{{ r.mission_id|esc }}');">
+    <div>
+        {% if r.category %}<span style="color:#67C7FF; font-size:0.72rem;">{{ r.category|esc }}</span><span style="color:#9098B0; margin:0 4px; font-size:0.72rem;">›</span>{% endif %}
+        <span class="title">{{ r.title|fmt_hl(query)|safe }}</span>
+    </div>
+    <div class="snippet">
+        {% if r.line_kind == 'scene' %}
+            <span style="color:var(--hsr-purple); font-size:0.72rem; margin-right:4px;">[场景]</span>
+        {% elif r.line_kind == 'section_header' %}
+            <span style="color:var(--hsr-gold); font-size:0.72rem; margin-right:4px;">[段落]</span>
+        {% elif r.line_kind == 'narration' %}
+            <span style="color:var(--hsr-text-dim); font-size:0.72rem; margin-right:4px;">[旁白]</span>
+        {% elif r.line_kind == 'meta' %}
+            <span style="color:var(--hsr-blue); font-size:0.72rem; margin-right:4px;">[任务]</span>
+        {% endif %}
+        {% if r.speaker %}<span class="speaker">{{ r.speaker|fmt_hl(query)|safe }}：</span>{% endif %}
+        {{ r.snippet|fmt_hl(query)|safe }}
+    </div>
+</a>
+{% endfor %}
+{% endif %}

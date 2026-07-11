@@ -1,0 +1,75 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 书籍详情 #}
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/books')">书架</a>
+        <span class="sep">›</span>
+        <span style="color:var(--hsr-gold);">{{ book_title|esc }}</span>
+    </div>
+</div>
+
+{% if not has_books_module %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('library') }}</div>
+    <div class="empty-title">书籍模块未加载</div>
+</div>
+{% elif not book %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('book-open') }}</div>
+    <div class="empty-title">未找到《{{ book_title|esc }}》</div>
+    <div class="empty-hint">该书籍可能不存在或数据未加载</div>
+</div>
+{% else %}
+
+<div class="content-header" style="border-left:3px solid #8B4513;">
+    <h1>{{ icon('book-open') }} {{ book.title|esc }}</h1>
+    <div class="sub">
+        {% if book.region %}所属：{{ book.region|esc }}{% endif %}
+        {% if book.version %} · 实装版本：v{{ book.version|esc }}{% endif %}
+        {% if book.volumes %} · 共 {{ book.volumes }} 卷{% endif %}
+    </div>
+</div>
+
+<div class="mission-card">
+    <div class="meta-row" style="gap:8px 28px;">
+        {% if book.region %}<div><span class="meta-label">所属</span><span class="meta-value blue">{{ book.region|esc }}</span></div>{% endif %}
+        {% if book.version %}<div><span class="meta-label">版本</span><span class="meta-value gold">v{{ book.version|esc }}</span></div>{% endif %}
+        {% if book.volumes %}<div><span class="meta-label">卷数</span><span class="meta-value gold">{{ book.volumes }}</span></div>{% endif %}
+        {% if book.characters %}<div><span class="meta-label">相关角色</span><span class="meta-value">{{ book.characters|esc }}</span></div>{% endif %}
+        {% if book.mission %}<div><span class="meta-label">获取方式</span><span class="meta-value">{{ book.mission|esc }}</span></div>{% endif %}
+    </div>
+</div>
+
+{% if book.volume_list %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('book-marked') }}</span>
+    <span class="band-title">章节目录</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ book.volume_list|length }} 卷</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;">
+    {% for v in book.volume_list %}
+    <div class="mission-card" style="margin:0;padding:10px 14px;text-align:center;">
+        <div class="text-gold font-semibold" style="font-size:0.92rem;">{{ v.name|esc }}</div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if book.content %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('scroll-text') }}</span>
+    <span class="band-title">书籍内容</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ book.content|length }} 字</span>
+</div>
+<div class="book-detail-page">{{ book.content|esc }}</div>
+{% endif %}
+
+{% endif %}
+
+<div class="text-center" style="margin-top:18px;">
+    <a class="tool-btn" href="#" onclick="event.preventDefault();navigateTo('/wiki/books')">← 返回书架</a>
+</div>

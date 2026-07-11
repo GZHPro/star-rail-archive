@@ -1,0 +1,351 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 角色关系图 — 星座式关系网 (SVG) #}
+<div class="wiki-hero">
+    <h1>{{ icon('sparkles', 'icon-gold') }} 角色关系星座</h1>
+    <div class="sub">基于角色共现（同一任务出场）构建的关系网络 · {{ total_nodes }} 个节点 · {{ total_links }} 条关系</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ total_nodes }}</div>
+        <div class="lbl">节点数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ total_links }}</div>
+        <div class="lbl">关系连线</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ top_links[0].value if top_links else 0 }}</div>
+        <div class="lbl">最强共演</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">{{ top_n }}</div>
+        <div class="lbl">显示前 N</div>
+    </div>
+</div>
+
+<div class="mission-card" style="margin-bottom:16px;">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span style="color:var(--text-muted);font-size:0.82rem;">显示前</span>
+        <a class="sb-btn {% if top_n == 30 %}active{% endif %}" href="#" onclick="event.preventDefault();navigateTo('/wiki/relationship?top_n=30')" style="width:auto;padding:5px 12px;font-size:0.78rem;">30</a>
+        <a class="sb-btn {% if top_n == 60 %}active{% endif %}" href="#" onclick="event.preventDefault();navigateTo('/wiki/relationship?top_n=60')" style="width:auto;padding:5px 12px;font-size:0.78rem;">60</a>
+        <a class="sb-btn {% if top_n == 100 %}active{% endif %}" href="#" onclick="event.preventDefault();navigateTo('/wiki/relationship?top_n=100')" style="width:auto;padding:5px 12px;font-size:0.78rem;">100</a>
+        <a class="sb-btn {% if top_n == 200 %}active{% endif %}" href="#" onclick="event.preventDefault();navigateTo('/wiki/relationship?top_n=200')" style="width:auto;padding:5px 12px;font-size:0.78rem;">200</a>
+        <span style="color:var(--text-muted);font-size:0.82rem;margin-left:12px;">提示：拖动节点重排，点击节点跳转详情</span>
+    </div>
+</div>
+
+<div class="constellation-container" id="constellation-container">
+    <svg class="constellation-svg" id="constellation-svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+        <defs id="constellation-defs"></defs>
+        <g id="constellation-links"></g>
+        <g id="constellation-nodes"></g>
+    </svg>
+    <div class="constellation-info-card" id="constellation-info-card">
+        <div class="name">—</div>
+        <div class="stat">悬停查看详情</div>
+    </div>
+</div>
+
+{# Top 30 关系列表 #}
+<div class="section-band" style="margin-top:20px;">
+    <span class="band-icon">{{ icon('trophy') }}</span>
+    <span class="band-title">关系强度 Top {{ top_links|length }}</span>
+    <span class="band-line"></span>
+</div>
+<div class="mission-card" style="max-height:1200px;overflow-y:auto;">
+    {% for link in top_links %}
+    {% set sty1 = link.source|char_style %}
+    {% set sty2 = link.target|char_style %}
+    {% set pct = (link.value / top_links[0].value * 100) if top_links else 0 %}
+    <div class="stat-bar-row">
+        <div style="flex:0 0 100px;text-align:right;">
+            <a href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ link.source|urlencode }}')" style="color:{{ sty1.color }};font-weight:500;text-decoration:none;">{{ link.source|esc }}</a>
+        </div>
+        <div style="color:var(--text-muted);font-size:0.78rem;padding:0 6px;">↔</div>
+        <div style="flex:0 0 100px;">
+            <a href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ link.target|urlencode }}')" style="color:{{ sty2.color }};font-weight:500;text-decoration:none;">{{ link.target|esc }}</a>
+        </div>
+        <div class="stat-bar-track">
+            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,{{ sty1.color }}66,{{ sty2.color }});"></div>
+        </div>
+        <div class="stat-bar-count">{{ link.value }} 任务</div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+(function(){
+    var NODES = {{ nodes|tojson }};
+    var LINKS = {{ links|tojson }};
+    var container = document.getElementById('constellation-container');
+    var svg = document.getElementById('constellation-svg');
+    var gLinks = document.getElementById('constellation-links');
+    var gNodes = document.getElementById('constellation-nodes');
+    var defs = document.getElementById('constellation-defs');
+    var infoCard = document.getElementById('constellation-info-card');
+    var W = 800, H = 600;
+
+    if (NODES.length === 0) return;
+
+    // Init positions in a circle
+    var cx = W / 2, cy = H / 2;
+    var R = Math.min(W, H) * 0.36;
+    NODES.forEach(function(n, i){
+        var a = (i / NODES.length) * Math.PI * 2;
+        n.x = cx + Math.cos(a) * R + (Math.random() - 0.5) * 30;
+        n.y = cy + Math.sin(a) * R + (Math.random() - 0.5) * 30;
+        n.vx = 0; n.vy = 0;
+        n.color = (n.itemStyle && n.itemStyle.color) || '#E8C547';
+        n.r = Math.max(6, Math.min(34, n.symbolSize / 2));
+        n.fixed = false;
+    });
+
+    // Name → node map
+    var nodeMap = {};
+    NODES.forEach(function(n){ nodeMap[n.name] = n; });
+
+    // Build defs gradients for each link (source color → target color)
+    LINKS.forEach(function(l, i){
+        var s = nodeMap[l.source], t = nodeMap[l.target];
+        if (!s || !t) return;
+        var grad = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient');
+        grad.setAttribute('id', 'cg-' + i);
+        grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%');
+        grad.setAttribute('x2', '100%'); grad.setAttribute('y2', '0%');
+        grad.innerHTML =
+            '<stop offset="0%" stop-color="' + s.color + '" stop-opacity="0.7"/>' +
+            '<stop offset="100%" stop-color="' + t.color + '" stop-opacity="0.7"/>';
+        defs.appendChild(grad);
+    });
+
+    // Create link elements
+    var linkEls = [];
+    LINKS.forEach(function(l, i){
+        var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        ln.setAttribute('class', 'constellation-link');
+        ln.setAttribute('stroke', 'url(#cg-' + i + ')');
+        ln.setAttribute('stroke-width', Math.max(0.6, Math.min(4, Math.sqrt(l.value) * 0.5)));
+        ln.setAttribute('stroke-opacity', '0.5');
+        ln.setAttribute('data-source', l.source);
+        ln.setAttribute('data-target', l.target);
+        gLinks.appendChild(ln);
+        linkEls.push(ln);
+    });
+
+    // Create node elements (glow circle + main circle + label)
+    var nodeEls = [];
+    NODES.forEach(function(n){
+        var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'constellation-node');
+        g.style.color = n.color;
+
+        var glow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        glow.setAttribute('class', 'constellation-node-glow');
+        glow.setAttribute('r', n.r + 6);
+        glow.setAttribute('fill', n.color);
+        glow.setAttribute('opacity', '0.18');
+        g.appendChild(glow);
+
+        var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', n.r);
+        circle.setAttribute('fill', n.color);
+        circle.setAttribute('stroke', '#fff');
+        circle.setAttribute('stroke-opacity', '0.4');
+        circle.setAttribute('stroke-width', '1');
+        g.appendChild(circle);
+
+        if (n.symbolSize > 22) {
+            var label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            label.setAttribute('class', 'constellation-label');
+            label.setAttribute('y', n.r + 14);
+            label.textContent = n.name;
+            g.appendChild(label);
+        }
+
+        // interactions
+        g.addEventListener('mouseenter', function(){ highlightNode(n); });
+        g.addEventListener('mouseleave', function(){ unhighlight(); });
+        g.addEventListener('click', function(e){
+            if (n._dragged) { n._dragged = false; return; }
+            navigateTo('/wiki/character/' + encodeURIComponent(n.name));
+        });
+
+        gNodes.appendChild(g);
+        nodeEls.push({node: n, el: g, glow: glow, circle: circle});
+    });
+
+    // === Force simulation: simple spring/repulsion ===
+    var ITER = 0, MAX_ITER = 600;
+    var k_repel = 1800;     // repulsion strength
+    var k_spring = 0.04;    // spring strength along links
+    var restLen = 90;       // rest length of spring
+    var k_center = 0.012;   // gravity to center
+    var damping = 0.82;
+
+    function tick(){
+        ITER++;
+        // Apply repulsion between all pairs
+        for (var i = 0; i < NODES.length; i++){
+            for (var j = i + 1; j < NODES.length; j++){
+                var a = NODES[i], b = NODES[j];
+                var dx = b.x - a.x, dy = b.y - a.y;
+                var d2 = dx*dx + dy*dy;
+                if (d2 < 0.01) { d2 = 0.01; dx = 0.1; dy = 0.1; }
+                var d = Math.sqrt(d2);
+                var force = k_repel / d2;
+                var fx = (dx / d) * force, fy = (dy / d) * force;
+                if (!a.fixed) { a.vx -= fx; a.vy -= fy; }
+                if (!b.fixed) { b.vx += fx; b.vy += fy; }
+            }
+        }
+        // Spring attraction along links
+        LINKS.forEach(function(l){
+            var a = nodeMap[l.source], b = nodeMap[l.target];
+            if (!a || !b) return;
+            var dx = b.x - a.x, dy = b.y - a.y;
+            var d = Math.sqrt(dx*dx + dy*dy) || 0.01;
+            var force = (d - restLen) * k_spring;
+            var fx = (dx / d) * force, fy = (dy / d) * force;
+            if (!a.fixed) { a.vx += fx; a.vy += fy; }
+            if (!b.fixed) { b.vx -= fx; b.vy -= fy; }
+        });
+        // Gravity to center
+        NODES.forEach(function(n){
+            if (n.fixed) return;
+            n.vx += (cx - n.x) * k_center;
+            n.vy += (cy - n.y) * k_center;
+            n.vx *= damping;
+            n.vy *= damping;
+            n.x += n.vx;
+            n.y += n.vy;
+            // bounds
+            n.x = Math.max(n.r + 4, Math.min(W - n.r - 4, n.x));
+            n.y = Math.max(n.r + 4, Math.min(H - n.r - 4, n.y));
+        });
+        render();
+        if (ITER < MAX_ITER) requestAnimationFrame(tick);
+        else { /* continue gentle sim at lower rate */ setInterval(idleTick, 80); }
+    }
+    function idleTick(){
+        NODES.forEach(function(n){
+            if (n.fixed) return;
+            n.vx += (cx - n.x) * k_center * 0.5;
+            n.vy += (cy - n.y) * k_center * 0.5;
+            n.vx *= 0.9; n.vy *= 0.9;
+            n.x += n.vx; n.y += n.vy;
+            n.x = Math.max(n.r + 4, Math.min(W - n.r - 4, n.x));
+            n.y = Math.max(n.r + 4, Math.min(H - n.r - 4, n.y));
+        });
+        render();
+    }
+
+    function render(){
+        // update link endpoints
+        linkEls.forEach(function(ln, i){
+            var l = LINKS[i];
+            var a = nodeMap[l.source], b = nodeMap[l.target];
+            if (!a || !b) return;
+            ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y);
+            ln.setAttribute('x2', b.x); ln.setAttribute('y2', b.y);
+            // update gradient direction
+            var grad = document.getElementById('cg-' + i);
+            if (grad) {
+                var dx = b.x - a.x, dy = b.y - a.y;
+                var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+                grad.setAttribute('gradientTransform', 'rotate(' + ang + ' ' + a.x + ' ' + a.y + ')');
+            }
+        });
+        // update node positions
+        nodeEls.forEach(function(ne){
+            ne.el.setAttribute('transform', 'translate(' + ne.node.x + ',' + ne.node.y + ')');
+        });
+    }
+
+    // === Dragging ===
+    var dragNode = null, dragOffset = {x:0, y:0};
+    function svgPt(e){
+        var rect = svg.getBoundingClientRect();
+        var sx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        var sy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+        // scale to viewBox
+        return { x: sx * (W / rect.width), y: sy * (H / rect.height) };
+    }
+    nodeEls.forEach(function(ne){
+        var el = ne.el, n = ne.node;
+        el.addEventListener('mousedown', function(e){
+            e.stopPropagation();
+            dragNode = n; n.fixed = true; n._dragged = false;
+            var pt = svgPt(e);
+            dragOffset.x = pt.x - n.x; dragOffset.y = pt.y - n.y;
+            ITER = 0; // resume full sim
+            document.addEventListener('mousemove', onDragMove);
+            document.addEventListener('mouseup', onDragEnd);
+        });
+        el.addEventListener('touchstart', function(e){
+            e.stopPropagation();
+            dragNode = n; n.fixed = true; n._dragged = false;
+            var pt = svgPt(e);
+            dragOffset.x = pt.x - n.x; dragOffset.y = pt.y - n.y;
+            ITER = 0;
+            document.addEventListener('touchmove', onDragMove, {passive:false});
+            document.addEventListener('touchend', onDragEnd);
+        }, {passive:true});
+    });
+    function onDragMove(e){
+        if (!dragNode) return;
+        var pt = svgPt(e);
+        dragNode.x = pt.x - dragOffset.x;
+        dragNode.y = pt.y - dragOffset.y;
+        dragNode._dragged = true;
+        if (e.cancelable) e.preventDefault();
+        render();
+    }
+    function onDragEnd(){
+        if (dragNode) { dragNode.fixed = false; dragNode = null; }
+        document.removeEventListener('mousemove', onDragMove);
+        document.removeEventListener('mouseup', onDragEnd);
+        document.removeEventListener('touchmove', onDragMove);
+        document.removeEventListener('touchend', onDragEnd);
+    }
+
+    // === Highlight on hover ===
+    function highlightNode(n){
+        // dim all links not connected
+        linkEls.forEach(function(ln){
+            if (ln.getAttribute('data-source') === n.name || ln.getAttribute('data-target') === n.name) {
+                ln.classList.add('highlighted');
+                ln.setAttribute('stroke-opacity', '1');
+                ln.setAttribute('stroke-width', parseFloat(ln.getAttribute('stroke-width')) + 1.5);
+            } else {
+                ln.setAttribute('stroke-opacity', '0.12');
+            }
+        });
+        // info card
+        var connected = LINKS.filter(function(l){ return l.source === n.name || l.target === n.name; });
+        infoCard.innerHTML =
+            '<div class="name" style="color:' + n.color + ';">' + escapeHtml(n.name) + '</div>' +
+            '<div class="stat">共演强度：' + n.value + '</div>' +
+            '<div class="stat">关联角色：' + connected.length + ' 位</div>' +
+            '<div class="stat" style="margin-top:4px;opacity:0.7;">点击节点查看详情</div>';
+        infoCard.classList.add('visible');
+    }
+    function unhighlight(){
+        linkEls.forEach(function(ln){
+            ln.classList.remove('highlighted');
+            ln.setAttribute('stroke-opacity', '0.5');
+            ln.setAttribute('stroke-width', Math.max(0.6, Math.min(4, Math.sqrt(parseFloat(ln.getAttribute('data-weight') || 1)) * 0.5)));
+        });
+        infoCard.classList.remove('visible');
+    }
+    // store original weight for restore
+    LINKS.forEach(function(l, i){ linkEls[i].setAttribute('data-weight', l.value); });
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    // Start simulation
+    requestAnimationFrame(tick);
+
+    // Resize handling: keep viewBox fixed
+})();
+</script>

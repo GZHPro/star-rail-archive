@@ -1,0 +1,43 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 命途图鉴 — 星神光环 #}
+<div class="wiki-hero">
+    <h1>{{ icon('target', 'icon-gold') }} 命途星神光环</h1>
+    <div class="sub">星神与命途 · 共 {{ paths|length }} 条命途 · 旋转光环映照星神意志</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ paths|length }}</div>
+        <div class="lbl">命途总数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ paths|map(attribute='char_count')|sum }}</div>
+        <div class="lbl">角色覆盖</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ paths|map(attribute='aeon')|list|length }}</div>
+        <div class="lbl">星神数量</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num" style="font-size:0.9rem;line-height:1.4;">{{ paths[0].name if paths else '—' }}</div>
+        <div class="lbl">首条命途</div>
+    </div>
+</div>
+
+<div class="path-aura-grid fx-stagger">
+{% for p in paths %}
+<a class="path-aura" href="#" onclick="event.preventDefault();navigateTo('/wiki/path/{{ p.name|urlencode }}')"
+   style="--path-color:{{ p.color }};--path-glow:{{ p.color }}44;">
+    <div class="path-aura-ring">
+        <span class="icon" style="font-size:1.8rem;">{{ p.icon }}</span>
+    </div>
+    <div class="path-aura-name">{{ p.name|esc }}</div>
+    <div class="path-aura-aeon">{{ icon('sparkles') }} 星神 · {{ p.aeon|esc }}</div>
+    <div class="path-aura-desc">{{ p.desc|truncate(80) if p.desc else '' }}</div>
+    <div class="path-aura-footer">
+        {{ icon('users') }} {{ p.char_count }} 位角色
+        <span style="opacity:0.6;margin-left:6px;">→</span>
+    </div>
+</a>
+{% endfor %}
+</div>

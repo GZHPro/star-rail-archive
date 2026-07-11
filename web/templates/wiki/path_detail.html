@@ -1,0 +1,75 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 命途详情 #}
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/paths')">命途图鉴</a>
+        <span class="sep">›</span>
+        <span style="color:{{ path_info.color }};">{{ path_name|esc }}</span>
+    </div>
+</div>
+
+<div class="content-header" style="border-left:3px solid {{ path_info.color }};">
+    <h1>{{ path_info.icon }} {{ path_name|esc }} · 命途</h1>
+    <div class="sub">{{ path_info.desc|esc }}</div>
+</div>
+
+<div class="bento-grid">
+    <div class="bento-card">
+        <div class="stat-icon">⭐</div>
+        <div class="stat-num" style="background:linear-gradient(135deg,{{ path_info.color }},var(--hsr-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">{{ path_info.aeon|esc }}</div>
+        <div class="stat-desc">代表星神</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('users') }}</div>
+        <div class="stat-num blue">{{ chars|length }}</div>
+        <div class="stat-desc">命途角色</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('book-open') }}</div>
+        <div class="stat-num pink">{{ related_missions_total }}</div>
+        <div class="stat-desc">相关任务</div>
+    </div>
+</div>
+
+{# 命途角色 #}
+{% if chars %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('users') }}</span>
+    <span class="band-title">命途角色</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ chars|length }} 位</span>
+</div>
+<div class="char-grid">
+    {% for c in chars %}
+    {% set sty = c.name|char_style %}
+    <a class="char-card" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ c.name|urlencode }}')">
+        <div class="avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</div>
+        <div class="name">{{ c.name|esc }}</div>
+        <div class="count">{{ c.dialogue_count }} 句台词</div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# 相关任务 #}
+{% if related_missions %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('book-open') }}</span>
+    <span class="band-title">相关任务</span>
+    <span class="band-line"></span>
+    <span class="band-count">{{ related_missions_total }} 个（显示前 {{ related_missions|length }}）</span>
+</div>
+<div class="grid-auto">
+    {% for m in related_missions %}
+    <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ m.mission_id|esc }}')" >
+        <span class="tile-icon">{{ icon('book-open') }}</span>
+        <div class="tile-body">
+            <div class="tile-title">{{ m.title|esc }}</div>
+            <div class="tile-meta">{{ m.category|esc }} · v{{ m.version|esc }}{% if m.region %} · {{ m.region|esc }}{% endif %}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}

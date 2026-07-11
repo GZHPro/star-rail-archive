@@ -1,0 +1,536 @@
+{% from "icons.html" import icon, icon_text %}
+{# ===========================================================================
+   Wiki: 版本时间线 — "Stellar Spine" v3.0
+   重构理念：竖向星神脉络，每个版本是一颗"版本之星"挂在光轨上
+   =========================================================================== #}
+<style>
+/* ============================================================================
+   Timeline page — Stellar Spine layout
+   ============================================================================ */
+.tl-page{position:relative;padding:8px 0 0;}
+
+/* ===== Hero header ===== */
+.tl-hero{
+    position:relative;overflow:hidden;border-radius:22px;
+    padding:36px 32px 30px;margin-bottom:22px;
+    background:linear-gradient(135deg,rgba(15,26,43,0.88) 0%,rgba(26,42,74,0.65) 100%);
+    border:1px solid rgba(232,197,71,0.25);
+    box-shadow:0 14px 44px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.10),0 0 28px rgba(167,139,250,0.10);
+}
+.tl-hero::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent 0%,rgba(232,197,71,0.5) 20%,rgba(167,139,250,0.6) 50%,rgba(232,197,71,0.5) 80%,transparent 100%);
+    z-index:3;
+}
+.tl-hero-eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:5px 14px;background:rgba(232,197,71,0.08);
+    border:1px solid rgba(232,197,71,0.25);border-radius:999px;
+    color:var(--gold-light);font-size:0.74rem;letter-spacing:0.16em;
+    text-transform:uppercase;font-weight:600;margin-bottom:14px;
+}
+.tl-hero-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);animation:pulse 2.4s ease-in-out infinite;}
+.tl-hero h1{
+    background:linear-gradient(135deg,#F8E9B0 0%,#E8C547 40%,#A78BFA 100%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    font-size:2rem;font-weight:800;letter-spacing:0.025em;line-height:1.2;
+    filter:drop-shadow(0 2px 8px rgba(232,197,71,0.18));
+}
+.tl-hero-sub{color:var(--text-dim);font-size:0.92rem;line-height:1.7;margin-top:10px;max-width:680px;}
+.tl-hero-sub strong{color:var(--gold-light);font-weight:700;font-feature-settings:"tnum";}
+
+/* ===== Hero stat row ===== */
+.tl-stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;
+}
+.tl-stat{
+    position:relative;padding:18px 16px;
+    background:linear-gradient(135deg,rgba(20,28,45,0.55),rgba(15,26,43,0.5));
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    border:1px solid rgba(255,255,255,0.10);border-radius:14px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35),inset 0 1px 0 rgba(255,255,255,0.08);
+    overflow:hidden;transition:all 0.30s var(--ease-out-expo);
+}
+.tl-stat::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--accent,var(--gold)) 30%,rgba(167,139,250,0.6) 50%,var(--accent,var(--gold)) 70%,transparent);
+    opacity:0.7;
+}
+.tl-stat:hover{
+    transform:translateY(-3px);
+    border-color:rgba(232,197,71,0.4);
+    box-shadow:0 14px 36px rgba(0,0,0,0.45),0 0 14px rgba(232,197,71,0.15),inset 0 1px 0 rgba(255,255,255,0.12);
+}
+.tl-stat-num{
+    font-size:1.85rem;font-weight:800;line-height:1;font-feature-settings:"tnum";
+    background:linear-gradient(135deg,var(--accent,var(--gold)),var(--purple));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 2px 6px rgba(232,197,71,0.15));
+}
+.tl-stat-label{
+    color:var(--text-muted);font-size:0.74rem;margin-top:8px;
+    letter-spacing:0.10em;text-transform:uppercase;font-weight:500;
+}
+.tl-stat.is-blue{--accent:var(--blue);}
+.tl-stat.is-purple{--accent:var(--purple);}
+.tl-stat.is-green{--accent:var(--green);}
+
+/* ===== Mini distribution chart ===== */
+.tl-distribution{
+    margin-bottom:28px;padding:18px 22px;
+    background:linear-gradient(135deg,rgba(15,26,43,0.6),rgba(26,42,74,0.4));
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    border:1px solid rgba(232,197,71,0.18);border-radius:16px;
+    box-shadow:0 10px 32px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.tl-distribution-head{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:14px;gap:12px;flex-wrap:wrap;
+}
+.tl-distribution-title{
+    display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;
+    color:var(--gold);letter-spacing:0.04em;text-transform:uppercase;
+}
+.tl-distribution-title::before{
+    content:"";display:inline-block;width:3px;height:14px;
+    background:linear-gradient(180deg,var(--gold),var(--purple));
+    border-radius:2px;box-shadow:0 0 6px rgba(232,197,71,0.4);
+}
+.tl-distribution-legend{font-size:0.74rem;color:var(--text-muted);font-family:var(--font-mono);}
+.tl-dist-bars{
+    display:flex;align-items:flex-end;gap:4px;height:120px;overflow-x:auto;padding:6px 2px 4px;
+}
+.tl-dist-bars::-webkit-scrollbar{height:6px;}
+.tl-dist-bar{
+    flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    gap:4px;cursor:pointer;text-decoration:none;color:var(--text);height:100%;
+    transition:transform 0.20s var(--ease-out-expo);
+}
+.tl-dist-bar:hover{transform:translateY(-3px);}
+.tl-dist-bar-count{font-size:0.72rem;color:var(--blue);font-weight:700;font-feature-settings:"tnum";letter-spacing:0.02em;}
+.tl-dist-bar-fill{
+    width:100%;background:linear-gradient(180deg,var(--purple),var(--blue));
+    border-radius:4px 4px 0 0;min-height:6px;
+    box-shadow:0 0 8px rgba(167,139,250,0.3),inset 0 1px 0 rgba(255,255,255,0.15);
+    transition:filter 0.20s,transform 0.20s var(--ease-out-expo),height 1.2s var(--ease-out-expo);
+    position:relative;overflow:hidden;flex-shrink:0;
+}
+.tl-dist-bar-fill::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(255,255,255,0.18),transparent 60%);
+}
+.tl-dist-bar:hover .tl-dist-bar-fill{
+    filter:brightness(1.3);
+    transform:scaleY(1.04);transform-origin:bottom;
+}
+.tl-dist-bar-label{
+    font-size:0.66rem;color:var(--text-muted);font-family:var(--font-mono);
+    white-space:nowrap;letter-spacing:0.02em;
+}
+.tl-dist-bar.is-current .tl-dist-bar-fill{
+    background:linear-gradient(180deg,var(--gold),var(--purple));
+    box-shadow:0 0 12px rgba(232,197,71,0.5),inset 0 1px 0 rgba(255,255,255,0.2);
+}
+.tl-dist-bar.is-current .tl-dist-bar-count{color:var(--gold);}
+
+/* ===== Section divider with control ===== */
+.tl-section-bar{
+    display:flex;align-items:center;gap:12px;margin:0 0 18px;
+    padding:10px 0;border-bottom:1px solid rgba(232,197,71,0.10);
+}
+.tl-section-bar .ic{font-size:1.15rem;color:var(--gold);filter:drop-shadow(0 0 6px rgba(232,197,71,0.4));}
+.tl-section-bar .tt{font-size:1.05rem;font-weight:700;color:var(--gold-light);letter-spacing:0.02em;text-shadow:0 0 12px rgba(232,197,71,0.25);}
+.tl-section-bar .ln{flex:1;height:1px;background:linear-gradient(90deg,rgba(232,197,71,0.4),rgba(167,139,250,0.18) 50%,transparent);}
+.tl-section-bar .ctl{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:5px 14px;border-radius:999px;font-size:0.76rem;
+    color:var(--gold-light);background:linear-gradient(135deg,rgba(232,197,71,0.10),rgba(167,139,250,0.06));
+    border:1px solid rgba(232,197,71,0.30);cursor:pointer;font-family:inherit;
+    transition:all 0.25s var(--ease-out-expo);font-weight:500;
+}
+.tl-section-bar .ctl:hover{
+    background:linear-gradient(135deg,rgba(232,197,71,0.22),rgba(167,139,250,0.12));
+    border-color:rgba(232,197,71,0.55);
+    box-shadow:0 4px 12px rgba(0,0,0,0.25),0 0 10px rgba(232,197,71,0.18);
+    transform:translateY(-1px);
+}
+
+/* ============================================================================
+   Stellar Spine — vertical timeline rail
+   ============================================================================ */
+.tl-spine{position:relative;padding:8px 0 24px;}
+.tl-spine-rail{
+    position:absolute;left:32px;top:24px;bottom:24px;width:2px;
+    background:linear-gradient(180deg,
+        transparent 0%,
+        rgba(232,197,71,0.5) 6%,
+        rgba(167,139,250,0.45) 50%,
+        rgba(94,180,255,0.4) 90%,
+        transparent 100%);
+    border-radius:1px;z-index:0;
+}
+.tl-spine-rail::before{
+    content:"";position:absolute;inset:-2px -3px;
+    background:linear-gradient(180deg,transparent,rgba(232,197,71,0.18),rgba(167,139,250,0.15),transparent);
+    filter:blur(3px);border-radius:2px;
+}
+.tl-spine-rail::after{
+    content:"";position:absolute;left:50%;top:0;width:6px;height:6px;
+    border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);
+    transform:translateX(-50%);animation:tl-rail-pulse 3s ease-in-out infinite;
+}
+@keyframes tl-rail-pulse{
+    0%,100%{top:0%;opacity:0;}
+    10%{opacity:1;}
+    90%{opacity:1;}
+    100%{top:100%;opacity:0;}
+}
+
+/* ===== Version node (one per version) ===== */
+.tl-node{
+    position:relative;padding-left:80px;margin-bottom:14px;
+    scroll-margin-top:20px;
+    animation:tl-node-in 0.5s var(--ease-out-expo) both;
+}
+.tl-node:nth-child(1){animation-delay:0.04s;}
+.tl-node:nth-child(2){animation-delay:0.08s;}
+.tl-node:nth-child(3){animation-delay:0.12s;}
+.tl-node:nth-child(4){animation-delay:0.16s;}
+.tl-node:nth-child(5){animation-delay:0.20s;}
+.tl-node:nth-child(6){animation-delay:0.24s;}
+.tl-node:nth-child(7){animation-delay:0.28s;}
+.tl-node:nth-child(8){animation-delay:0.32s;}
+.tl-node:nth-child(n+9){animation-delay:0.36s;}
+@keyframes tl-node-in{
+    from{opacity:0;transform:translateY(20px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* The star on the rail */
+.tl-node-star{
+    position:absolute;left:21px;top:24px;width:24px;height:24px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle,#fff 0%,var(--gold) 35%,var(--gold-deep) 100%);
+    box-shadow:
+        0 0 0 3px rgba(232,197,71,0.18),
+        0 0 14px rgba(232,197,71,0.5),
+        0 4px 10px rgba(0,0,0,0.4);
+    z-index:2;transition:all 0.35s var(--ease-out-expo);
+}
+.tl-node-star::before{
+    content:"";position:absolute;inset:-6px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,197,71,0.4) 0%,transparent 70%);
+    animation:tl-star-pulse 3s ease-in-out infinite;
+}
+@keyframes tl-star-pulse{
+    0%,100%{transform:scale(1);opacity:0.5;}
+    50%{transform:scale(1.4);opacity:0.8;}
+}
+.tl-node:hover .tl-node-star{
+    transform:scale(1.15);
+    box-shadow:
+        0 0 0 4px rgba(232,197,71,0.25),
+        0 0 22px rgba(232,197,71,0.7),
+        0 6px 14px rgba(0,0,0,0.45);
+}
+
+/* Version pill — small "v1.0" label next to the star */
+.tl-node-version{
+    position:absolute;left:54px;top:24px;
+    transform:translateY(-2px);
+    font-family:var(--font-mono);font-size:0.74rem;font-weight:700;
+    color:var(--gold-light);letter-spacing:0.06em;
+    padding:2px 8px;background:rgba(232,197,71,0.10);
+    border:1px solid rgba(232,197,71,0.30);border-radius:6px;
+    white-space:nowrap;z-index:2;
+    text-shadow:0 0 6px rgba(232,197,71,0.4);
+}
+
+/* ===== Version card (the expandable body) ===== */
+.tl-card{
+    position:relative;
+    background:linear-gradient(135deg,rgba(15,26,43,0.65),rgba(26,42,74,0.45));
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    border:1px solid rgba(232,197,71,0.18);border-radius:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.08);
+    overflow:hidden;transition:all 0.35s var(--ease-out-expo);
+}
+.tl-card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent 0%,rgba(232,197,71,0.4) 20%,rgba(167,139,250,0.5) 50%,rgba(232,197,71,0.4) 80%,transparent 100%);
+    opacity:0.7;z-index:1;
+}
+.tl-node:hover .tl-card{
+    border-color:rgba(232,197,71,0.35);
+    box-shadow:0 14px 36px rgba(0,0,0,0.45),0 0 16px rgba(232,197,71,0.12),inset 0 1px 0 rgba(255,255,255,0.10);
+}
+
+/* Card header — clickable */
+.tl-card-head{
+    display:flex;align-items:center;gap:14px;padding:16px 22px;
+    cursor:pointer;user-select:none;position:relative;z-index:2;
+    transition:background 0.25s var(--ease-out-expo);
+}
+.tl-card-head:hover{background:rgba(232,197,71,0.05);}
+.tl-card-arrow{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:6px;color:var(--gold);
+    transition:transform 0.35s var(--ease-out-expo),background 0.25s;
+    flex-shrink:0;font-size:0.74rem;
+}
+.tl-card-arrow::before{content:"▶";}
+.tl-node.open .tl-card-arrow{transform:rotate(90deg);background:rgba(232,197,71,0.12);}
+.tl-card-title{
+    flex:1;min-width:0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+}
+.tl-card-title .ver{
+    font-family:var(--font-mono);font-size:1.05rem;font-weight:800;
+    color:var(--gold-light);letter-spacing:0.04em;
+    text-shadow:0 0 10px rgba(232,197,71,0.3);
+}
+.tl-card-title .badge{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:3px 10px;border-radius:999px;
+    background:linear-gradient(135deg,rgba(167,139,250,0.18),rgba(232,197,71,0.10));
+    border:1px solid rgba(167,139,250,0.30);color:var(--purple-light);
+    font-size:0.72rem;font-weight:600;font-feature-settings:"tnum";letter-spacing:0.04em;
+}
+.tl-card-title .badge .bdot{width:5px;height:5px;border-radius:50%;background:var(--purple);box-shadow:0 0 5px var(--purple);}
+.tl-card-meta{
+    font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);
+    letter-spacing:0.02em;flex-shrink:0;
+}
+
+/* Card body — collapsible via grid-rows trick */
+.tl-card-body{
+    display:grid;grid-template-rows:0fr;
+    overflow:hidden;transition:grid-template-rows 0.45s var(--ease-spring-soft);
+}
+.tl-node.open .tl-card-body{grid-template-rows:1fr;}
+.tl-card-body-inner{
+    overflow:hidden;min-height:0;
+    padding:0 22px;
+    border-top:1px solid rgba(232,197,71,0.10);
+    background:rgba(0,0,0,0.18);
+    transition:padding 0.45s var(--ease-spring-soft);
+}
+.tl-node.open .tl-card-body-inner{padding:14px 22px 18px;}
+
+/* Category group inside card body */
+.tl-cat-group{margin-bottom:14px;}
+.tl-cat-group:last-child{margin-bottom:0;}
+.tl-cat-head{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 0;margin-bottom:8px;
+    font-size:0.84rem;font-weight:600;color:var(--gold);
+    letter-spacing:0.04em;text-transform:uppercase;
+}
+.tl-cat-head::before{
+    content:"";display:inline-block;width:3px;height:12px;
+    background:linear-gradient(180deg,var(--gold),var(--purple));
+    border-radius:2px;flex-shrink:0;
+}
+.tl-cat-head .count{
+    margin-left:auto;padding:1px 8px;font-size:0.68rem;
+    background:rgba(232,197,71,0.10);border:1px solid rgba(232,197,71,0.22);
+    color:var(--gold);border-radius:999px;font-family:var(--font-mono);
+    letter-spacing:0.02em;
+}
+
+.tl-missions{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+    gap:8px;
+}
+.tl-mission{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;
+    background:rgba(15,26,43,0.55);
+    border:1px solid rgba(255,255,255,0.06);border-left:3px solid var(--cat-color,var(--purple));
+    border-radius:8px;text-decoration:none;color:var(--text);
+    cursor:pointer;transition:all 0.25s var(--ease-out-expo);
+    overflow:hidden;
+}
+.tl-mission:hover{
+    background:linear-gradient(135deg,rgba(26,42,74,0.9),rgba(58,95,138,0.5));
+    border-color:rgba(232,197,71,0.35);border-left-color:var(--cat-color,var(--purple));
+    transform:translateX(4px);
+    box-shadow:0 4px 12px rgba(0,0,0,0.3),0 0 8px rgba(232,197,71,0.1);
+}
+.tl-mission .mi{font-size:1rem;flex-shrink:0;}
+.tl-mission .mt{
+    flex:1;min-width:0;font-size:0.82rem;font-weight:500;line-height:1.4;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text);
+    transition:color 0.20s var(--ease-out);
+}
+.tl-mission:hover .mt{color:var(--gold-light);}
+.tl-mission .mr{
+    font-size:0.66rem;color:var(--text-muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Category-specific left borders */
+.tl-cat-group[data-cat="开拓任务"]{--cat-color:var(--gold);}
+.tl-cat-group[data-cat="开拓续闻"]{--cat-color:var(--purple);}
+.tl-cat-group[data-cat="同行任务"]{--cat-color:var(--blue);}
+.tl-cat-group[data-cat="冒险任务"]{--cat-color:var(--green);}
+.tl-cat-group[data-cat="活动任务"]{--cat-color:var(--pink);}
+.tl-cat-group[data-cat="日常任务"]{--cat-color:var(--cyan);}
+.tl-cat-group[data-cat="交互事件"]{--cat-color:var(--emerald);}
+
+/* ===== Footer ===== */
+.tl-footer{
+    text-align:center;padding:30px 0 16px;
+    color:var(--text-muted);font-size:0.76rem;
+    border-top:1px solid rgba(232,197,71,0.15);margin-top:36px;
+    position:relative;
+}
+.tl-footer::before{
+    content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);
+    width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+}
+.tl-footer .ft-title{
+    color:var(--gold-light);font-weight:600;letter-spacing:0.08em;
+    margin-bottom:6px;font-size:0.86rem;
+}
+
+/* ===== Responsive ===== */
+@media(max-width:768px){
+    .tl-hero{padding:24px 18px 22px;}
+    .tl-hero h1{font-size:1.5rem;}
+    .tl-stats{grid-template-columns:1fr 1fr;gap:10px;}
+    .tl-stat{padding:14px 12px;}
+    .tl-stat-num{font-size:1.4rem;}
+    .tl-spine-rail{left:18px;}
+    .tl-node{padding-left:54px;}
+    .tl-node-star{left:7px;width:20px;height:20px;}
+    .tl-node-version{left:36px;font-size:0.7rem;padding:1px 6px;}
+    .tl-card-head{padding:12px 14px;gap:8px;}
+    .tl-card-title .ver{font-size:0.95rem;}
+    .tl-missions{grid-template-columns:1fr;}
+    .tl-card-body-inner{padding:0 14px;}
+    .tl-node.open .tl-card-body-inner{padding:12px 14px 14px;}
+}
+@media(max-width:480px){
+    .tl-stats{grid-template-columns:1fr 1fr;}
+}
+</style>
+
+<div class="tl-page">
+
+{# ===================== HERO ===================== #}
+<section class="tl-hero">
+    <div class="tl-hero-eyebrow"><span class="dot"></span>STELLAR TIMELINE · 星海版本脉络</div>
+    <h1>{{ icon('calendar') }} 版本时间线</h1>
+    <p class="tl-hero-sub">从开服至今共 <strong>{{ timeline|length }}</strong> 个版本，<strong>{{ total }}</strong> 个剧情任务沿着星轨展开。点击任意版本节点即可展开任务详情。</p>
+</section>
+
+{# ===================== HERO STATS ===================== #}
+{%- set max_ms = timeline|map(attribute='missions')|map('length')|max if timeline else 0 -%}
+{%- set avg = (total / timeline|length)|int if timeline|length else 0 -%}
+<div class="tl-stats">
+    <div class="tl-stat">
+        <div class="tl-stat-num">{{ timeline|length }}</div>
+        <div class="tl-stat-label">版本数</div>
+    </div>
+    <div class="tl-stat is-blue">
+        <div class="tl-stat-num">{{ total }}</div>
+        <div class="tl-stat-label">总任务数</div>
+    </div>
+    <div class="tl-stat is-purple">
+        <div class="tl-stat-num">{{ max_ms }}</div>
+        <div class="tl-stat-label">单版最多</div>
+    </div>
+    <div class="tl-stat is-green">
+        <div class="tl-stat-num">{{ avg }}</div>
+        <div class="tl-stat-label">平均 / 版</div>
+    </div>
+</div>
+
+{# ===================== DISTRIBUTION CHART ===================== #}
+<div class="tl-distribution">
+    <div class="tl-distribution-head">
+        <div class="tl-distribution-title">任务数量分布</div>
+        <div class="tl-distribution-legend">悬停查看 · 点击跳转</div>
+    </div>
+    <div class="tl-dist-bars">
+        {%- for t in timeline -%}
+        {%- set cnt = t.missions|length -%}
+        {%- set h = (cnt / max_ms * 100) if max_ms > 0 else 0 -%}
+        {%- set is_last = loop.last -%}
+        {# Convert percentage to px — container is 120px tall, leave ~30px for count+label = 90px usable #}
+        {%- set px_h = (h / 100 * 90)|round(1) -%}
+        {%- set px_h = [px_h, 6]|max -%}
+        <a class="tl-dist-bar {{ 'is-current' if is_last else '' }}" href="#v{{ t.version|esc }}"
+           title="v{{ t.version|esc }} · {{ cnt }} 个任务"
+           onclick="event.preventDefault();var el=document.getElementById('v{{ t.version|esc }}');if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'start'})}">
+            <div class="tl-dist-bar-count">{{ cnt }}</div>
+            <div class="tl-dist-bar-fill" data-h="{{ h|round(0) }}" style="height:{{ px_h }}px;"></div>
+            <div class="tl-dist-bar-label">v{{ t.version|esc }}</div>
+        </a>
+        {%- endfor -%}
+    </div>
+</div>
+
+{# ===================== SECTION BAR ===================== #}
+<div class="tl-section-bar">
+    <span class="ic">{{ icon('folder-open') }}</span>
+    <span class="tt">版本详情</span>
+    <span class="ln"></span>
+    <button type="button" id="tl-toggle-all" class="ctl"
+            onclick="var btn=this,cs=document.querySelectorAll('#tl-spine .tl-node'),any=Array.prototype.some.call(cs,function(c){return c.classList.contains('open')});Array.prototype.forEach.call(cs,function(c){c.classList.toggle('open',!any)});btn.textContent=any?'{{ icon('folder-open') }} 全部展开':'{{ icon('folder') }} 全部收起'">
+        {{ icon('folder-open') }} 全部展开
+    </button>
+</div>
+
+{# ===================== STELLAR SPINE ===================== #}
+<div class="tl-spine" id="tl-spine">
+    <div class="tl-spine-rail" aria-hidden="true"></div>
+    {% for t in timeline %}
+    {% set cnt = t.missions|length %}
+    <div class="tl-node" id="v{{ t.version|esc }}">
+        <div class="tl-node-star" aria-hidden="true"></div>
+        <div class="tl-node-version">v{{ t.version|esc }}</div>
+        <div class="tl-card">
+            <div class="tl-card-head" onclick="var n=this.closest('.tl-node');if(n)n.classList.toggle('open')">
+                <div class="tl-card-arrow"></div>
+                <div class="tl-card-title">
+                    <span class="ver">v{{ t.version|esc }}</span>
+                    <span class="badge"><span class="bdot"></span>{{ cnt }} 个任务</span>
+                </div>
+                <div class="tl-card-meta">{{ (cnt / total * 100)|round(1) if total else 0 }}% 占比</div>
+            </div>
+            <div class="tl-card-body">
+                <div class="tl-card-body-inner">
+                    {% for cat, ms_list in t.missions|groupby('category')|sort %}
+                    {% set cat_icon = cat_icons.get(cat, "scroll-text") %}
+                    <div class="tl-cat-group" data-cat="{{ cat|esc }}">
+                        <div class="tl-cat-head">
+                            <span>{{ icon(cat_icon) }} {{ cat }}</span>
+                            <span class="count">{{ ms_list|length }}</span>
+                        </div>
+                        <div class="tl-missions">
+                            {% for m in ms_list %}
+                            <a class="tl-mission" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ m.mission_id|esc }}')">
+                                <span class="mi">{{ icon(cat_icon) }}</span>
+                                <div style="flex:1;min-width:0;">
+                                    <div class="mt">{{ m.title|esc }}</div>
+                                    {% if m.region %}<div class="mr">{{ m.region|esc }}</div>{% endif %}
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{# ===================== FOOTER ===================== #}
+<div class="tl-footer">
+    <div class="ft-title">★ 星穹铁道剧情档案室 · 版本时间线</div>
+    <div>FastAPI + HTMX · 仅供学习交流</div>
+</div>
+
+</div>{# /.tl-page #}

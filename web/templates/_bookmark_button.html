@@ -1,0 +1,8 @@
+{# 书签按钮（HTMX 替换） #}
+<button class="bookmark-btn {% if is_bookmarked %}active{% endif %}"
+        hx-get="/api/bookmark/{{ mission.mission_id|esc }}"
+        hx-target="this"
+        hx-swap="outerHTML">
+    <span class="star">{% if is_bookmarked %}★{% else %}☆{% endif %}</span>
+    <span>{% if is_bookmarked %}已收藏{% else %}收藏{% endif %}</span>
+</button>

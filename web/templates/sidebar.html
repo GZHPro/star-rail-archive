@@ -1,0 +1,329 @@
+{# 侧栏片段（chip-based）：可被 HTMX 整体替换 #}
+{# 纯 JS 状态管理，无任何 <select> 元素 #}
+{% from "icons.html" import icon, icon_text %}
+<aside class="app-sidebar" id="sidebar">
+<style>
+/* ===== Chip-based sidebar 本地样式 ===== */
+.sb-brand{display:flex;align-items:center;gap:10px;margin:0 0 16px;position:relative;}
+.sb-brand-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;flex-shrink:0;background:linear-gradient(135deg,var(--hsr-gold) 0%,var(--hsr-purple) 100%);box-shadow:0 6px 18px rgba(232,197,71,0.4),0 0 14px rgba(167,139,250,0.25),inset 0 1px 0 rgba(255,255,255,0.35);position:relative;overflow:hidden;}
+.sb-brand-icon .icon{color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));}
+.sb-brand-icon::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.18) 0%,transparent 50%);}
+.sb-brand-body{flex:1;min-width:0;}
+.sb-brand-title{background:linear-gradient(90deg,#F8E9B0 0%,#E8C547 40%,#B8901F 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:1.25rem;font-weight:800;letter-spacing:0.03em;line-height:1.15;filter:drop-shadow(0 1px 4px rgba(232,197,71,0.18));}
+.sb-brand-sub{color:var(--hsr-text-muted);font-size:0.7rem;letter-spacing:0.30em;margin-top:3px;text-transform:uppercase;font-weight:500;}
+.sb-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 14px;}
+.sb-stat{background:var(--glass-bg);backdrop-filter:var(--glass-blur-light);-webkit-backdrop-filter:var(--glass-blur-light);border:var(--glass-border);border-radius:var(--glass-radius-sm);padding:8px 2px;text-align:center;}
+.sb-stat-val{font-size:1.05rem;font-weight:700;color:var(--hsr-gold);line-height:1.2;}
+.sb-stat-lbl{font-size:0.6rem;color:var(--hsr-text-muted);margin-top:2px;letter-spacing:0.04em;}
+.sb-wiki-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.sb-wiki-chip{display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 6px;border-radius:10px;background:linear-gradient(135deg,rgba(15,26,43,0.7),rgba(26,42,74,0.45));border:1px solid rgba(232,197,71,0.18);color:var(--hsr-text-dim);font-size:0.78rem;cursor:pointer;text-decoration:none;transition:all 0.25s var(--ease-out-expo);text-align:center;min-height:40px;font-weight:500;letter-spacing:0.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);}
+.sb-wiki-chip .icon{font-size:1.05rem;color:var(--hsr-gold);opacity:0.9;filter:drop-shadow(0 0 3px rgba(232,197,71,0.3));}
+.sb-wiki-chip.is-ai .icon{color:var(--hsr-purple);}
+.sb-wiki-chip:hover .icon{opacity:1;}
+.sb-btn .icon{font-size:1.05rem;color:var(--hsr-gold);opacity:0.9;filter:drop-shadow(0 0 3px rgba(232,197,71,0.3));}
+.sb-btn.primary .icon{color:var(--hsr-gold-light);}
+.sb-btn:hover .icon{opacity:1;}
+.sb-wiki-chip:hover{background:linear-gradient(135deg,rgba(26,42,74,0.92),rgba(58,95,138,0.55));border-color:rgba(232,197,71,0.5);color:var(--hsr-gold-light);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,0.35),0 0 12px rgba(232,197,71,0.18),inset 0 1px 0 rgba(255,255,255,0.10);}
+.sb-wiki-chip.is-ai{grid-column:1 / -1;background:linear-gradient(135deg,rgba(167,139,250,0.20),rgba(232,197,71,0.14));border-color:rgba(167,139,250,0.4);color:var(--hsr-gold-light);box-shadow:0 4px 14px rgba(167,139,250,0.18),inset 0 1px 0 rgba(255,255,255,0.10);}
+.sb-wiki-chip.is-ai:hover{background:linear-gradient(135deg,rgba(167,139,250,0.35),rgba(232,197,71,0.22));border-color:rgba(167,139,250,0.7);box-shadow:0 8px 20px rgba(167,139,250,0.32),0 0 18px rgba(232,197,71,0.22),inset 0 1px 0 rgba(255,255,255,0.16);}
+.sb-filter-group{margin-bottom:10px;}
+.sb-filter-group:last-child{margin-bottom:0;}
+.sb-filter-label{font-size:0.66rem;color:var(--hsr-text-muted);letter-spacing:0.08em;margin-bottom:5px;display:flex;align-items:center;gap:6px;text-transform:uppercase;}
+.sb-filter-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hsr-border),transparent);}
+.sb-chip-row{display:flex;flex-wrap:wrap;gap:5px;}
+.sb-chip{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:linear-gradient(135deg,rgba(15,26,43,0.65),rgba(26,42,74,0.4));border:1px solid rgba(232,197,71,0.20);color:var(--hsr-text-dim);font-size:0.76rem;cursor:pointer;transition:all 0.25s var(--ease-out-expo);white-space:nowrap;font-family:inherit;font-weight:500;letter-spacing:0.02em;box-shadow:inset 0 1px 0 rgba(255,255,255,0.04);}
+.sb-chip:hover{background:linear-gradient(135deg,rgba(26,42,74,0.85),rgba(58,95,138,0.5));border-color:rgba(232,197,71,0.45);color:var(--hsr-gold-light);transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,0.25),0 0 8px rgba(232,197,71,0.12),inset 0 1px 0 rgba(255,255,255,0.08);}
+.sb-chip.active{background:linear-gradient(135deg,rgba(232,197,71,0.30),rgba(167,139,250,0.20));border-color:rgba(232,197,71,0.7);color:var(--hsr-gold-light);box-shadow:0 3px 10px rgba(232,197,71,0.22),0 0 12px rgba(232,197,71,0.18),inset 0 1px 0 rgba(255,255,255,0.14);text-shadow:0 0 6px rgba(232,197,71,0.4);}
+.sb-mission-filter{margin-bottom:6px;}
+.sb-mission-list{max-height:320px;overflow-y:auto;padding-right:4px;}
+.sb-mission-item{display:block;padding:8px 10px;margin:4px 0;border-radius:8px;background:rgba(15,26,43,0.55);border:1px solid rgba(255,255,255,0.06);text-decoration:none;color:var(--hsr-text);cursor:pointer;transition:all 0.2s var(--ease-out);}
+.sb-mission-item:hover{background:rgba(26,42,74,0.85);border-color:rgba(212,175,55,0.35);transform:translateX(2px);}
+.sb-mission-title{font-size:0.84rem;font-weight:500;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-mission-item:hover .sb-mission-title{color:var(--hsr-gold-light);}
+.sb-mission-meta{font-size:0.68rem;margin-top:3px;display:flex;align-items:center;gap:5px;}
+.sb-mission-cat{color:var(--hsr-purple);}
+.sb-mission-sep{color:var(--hsr-text-muted);opacity:0.5;}
+.sb-mission-ver{color:var(--hsr-blue);}
+.sb-mission-empty{padding:14px 8px;text-align:center;color:var(--hsr-text-muted);font-size:0.78rem;}
+.sb-mission-load-more{text-align:center;padding:8px;color:var(--hsr-gold);font-size:0.74rem;cursor:pointer;border-radius:6px;transition:background 0.2s;margin-top:4px;border:1px dashed rgba(212,175,55,0.2);}
+.sb-mission-load-more:hover{background:rgba(212,175,55,0.08);}
+.sb-mission-load-more.loading{opacity:0.5;pointer-events:none;}
+.sb-footer{display:flex;align-items:center;justify-content:center;gap:6px;font-size:0.68rem;color:var(--hsr-text-muted);text-align:center;padding-top:8px;border-top:1px solid var(--hsr-border);margin-top:10px;}
+.sb-footer-dot{width:7px;height:7px;border-radius:50%;background:var(--hsr-green);box-shadow:0 0 6px rgba(127,224,138,0.7);animation:pulse 2s ease-in-out infinite;}
+</style>
+
+    {# ===== 1. Brand header ===== #}
+    <div class="sb-brand" style="position:relative;">
+        <button class="sb-collapse-btn" onclick="collapseSidebar()" title="收起侧栏" aria-label="收起侧栏">◀</button>
+        <div class="sb-brand-icon">{{ icon('sparkles', '', 'icon-lg') }}</div>
+        <div class="sb-brand-body">
+            <div class="sb-brand-title">星穹铁道</div>
+            <div class="sb-brand-sub">剧 情 档 案 室</div>
+        </div>
+    </div>
+
+    {# ===== 2. Stats row (glass effect) ===== #}
+    <div class="sb-stats">
+        <div class="sb-stat">
+            <div class="sb-stat-val">{{ missions_count }}</div>
+            <div class="sb-stat-lbl">任务</div>
+        </div>
+        <div class="sb-stat">
+            <div class="sb-stat-val" data-stat="visited">{{ visited_count if visited_count is defined else 0 }}</div>
+            <div class="sb-stat-lbl">已读</div>
+        </div>
+        <div class="sb-stat">
+            <div class="sb-stat-val" data-stat="bookmarks">{{ bookmark_count if bookmark_count is defined else 0 }}</div>
+            <div class="sb-stat-lbl">收藏</div>
+        </div>
+    </div>
+
+    {# ===== 3. Navigation (2-col grid) ===== #}
+    <div class="sb-section">
+        <div class="sb-section-label">导航</div>
+        <div class="sb-grid-2">
+            <a class="sb-btn primary" href="#home" onclick="event.preventDefault();navigateTo('/')">{{ icon('home') }} 首页</a>
+            <a class="sb-btn" href="#reload" onclick="event.preventDefault();fetch('/api/reload').then(function(){location.reload();})">{{ icon('refresh-cw') }} 重载</a>
+        </div>
+    </div>
+
+    {# ===== 4. Search (with SVG icon wrapper + 高级搜索 link) ===== #}
+    <div class="sb-section">
+        <div class="sb-section-label">搜索</div>
+        <div class="sb-search-wrap">
+            <svg class="sb-search-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" class="sb-input sb-search-input" name="sb-search"
+                   placeholder="角色 / 任务 / 台词 ..."
+                   value="{{ cur_q if cur_q is defined else '' }}"
+                   oninput="onSearchInput(this)"
+                   onfocus="var b=document.getElementById('search-results'); if(b) b.style.display='block'"
+                   autocomplete="off">
+        </div>
+        <div id="search-results" class="search-results">
+            <div class="sr-empty">输入关键词搜索任务或对白</div>
+        </div>
+        <a class="sb-link-btn" href="#" onclick="event.preventDefault();navigateTo('/wiki/search')">高级搜索 →</a>
+    </div>
+
+    {# ===== 5. Wiki grid (2-col chips: 12 pages + AI special) ===== #}
+    <div class="sb-section">
+        <div class="sb-section-label">Wiki 图鉴</div>
+        <div class="sb-wiki-grid">
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/timeline')">{{ icon('calendar') }} 时间线</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/characters')">{{ icon('users') }} 角色</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/character-stats')">{{ icon('bar-chart') }} 统计</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/regions')">{{ icon('map') }} 地区</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/factions')">{{ icon('swords') }} 阵营</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/paths')">{{ icon('target') }} 命途</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/rewards')">{{ icon('gift') }} 奖励</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/relationship')">{{ icon('link') }} 关系图</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/books')">{{ icon('library') }} 书架</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/lore')">{{ icon('book-open') }} 纪闻</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/bookmarks')">{{ icon('bookmark') }} 书签</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/search')">{{ icon('search') }} 全文</a>
+            <a class="sb-wiki-chip is-ai" href="/wiki/ai" onclick="if(window.openAIPanel){event.preventDefault();window.openAIPanel()}">{{ icon('bot') }} AI 问答</a>
+            <a class="sb-wiki-chip" href="#" onclick="event.preventDefault();navigateTo('/wiki/help')">{{ icon('help-circle') }} 帮助</a>
+        </div>
+    </div>
+
+    {# ===== 6. Filter panel (3 chip groups, NO <select>!) ===== #}
+    <div class="sb-section">
+        <div class="sb-section-label">筛选（<span id="sb-filtered-count">{{ filtered_count if filtered_count is defined else missions_count }}</span> 个任务）</div>
+
+        <div class="sb-filter-group">
+            <div class="sb-filter-label">分类</div>
+            <div class="sb-chip-row" data-filter-group="category">
+                <button type="button" class="sb-chip active" data-value="" onclick="FilterState.toggle(this,'category')">全部</button>
+                {% for c in categories %}
+                <button type="button" class="sb-chip{% if cur_category is defined and cur_category == c %} active{% endif %}" data-value="{{ c|esc }}" onclick="FilterState.toggle(this,'category')">{{ c|esc }}</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="sb-filter-group">
+            <div class="sb-filter-label">地区</div>
+            <div class="sb-chip-row" data-filter-group="region">
+                <button type="button" class="sb-chip active" data-value="" onclick="FilterState.toggle(this,'region')">全部</button>
+                {% for r in regions %}
+                <button type="button" class="sb-chip{% if cur_region is defined and cur_region == r %} active{% endif %}" data-value="{{ r|esc }}" onclick="FilterState.toggle(this,'region')">{{ r|esc }}</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="sb-filter-group">
+            <div class="sb-filter-label">版本</div>
+            <div class="sb-chip-row" data-filter-group="version">
+                <button type="button" class="sb-chip active" data-value="" onclick="FilterState.toggle(this,'version')">全部</button>
+                {% for v in versions %}
+                <button type="button" class="sb-chip{% if cur_version is defined and cur_version == v %} active{% endif %}" data-value="{{ v|esc }}" onclick="FilterState.toggle(this,'version')">v{{ v|esc }}</button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# ===== 7. Mission list (filter input + scrollable card list, max 320px) ===== #}
+    <div class="sb-section">
+        <div class="sb-section-label">任务列表</div>
+        <div class="sb-search-wrap sb-mission-filter">
+            <svg class="sb-search-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="sb-mission-search" class="sb-input sb-search-input"
+                   placeholder="过滤任务标题..."
+                   oninput="FilterState.filterMissions(this.value)" autocomplete="off">
+        </div>
+        <div id="sb-mission-list" class="sb-mission-list">
+            <div class="sidebar-skeleton skeleton" style="padding:8px;gap:8px;">
+                <div class="skeleton skeleton-line" style="width:85%;height:12px;"></div>
+                <div class="skeleton skeleton-line" style="width:60%;height:10px;"></div>
+                <div class="skeleton skeleton-line" style="width:75%;height:12px;"></div>
+                <div class="skeleton skeleton-line" style="width:50%;height:10px;"></div>
+                <div class="skeleton skeleton-line" style="width:90%;height:12px;"></div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== 8. Continue reading button ===== #}
+    {% if last_mission_id is defined and last_mission_id %}
+    <div class="sb-section">
+        <a class="sb-btn primary" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ last_mission_id|esc }}')">{{ icon('book-open') }} 继续阅读 →</a>
+    </div>
+    {% endif %}
+
+    {# ===== 9. Footer (version info + green dot) ===== #}
+    <div class="sb-footer">
+        <span class="sb-footer-dot"></span>
+        FastAPI + HTMX · v3.0
+    </div>
+</aside>
+
+<script>
+// ===== FilterState: 纯 JS 状态管理（无 hidden <select>） =====
+var FilterState = (function() {
+    // 从已渲染的 .active chip 读取初始值，避免 Jinja2 → JS 字符串转义问题
+    function readActive(group) {
+        var row = document.querySelector('[data-filter-group="' + group + '"]');
+        if (!row) return '';
+        var active = row.querySelector('.sb-chip.active');
+        return active ? (active.getAttribute('data-value') || '') : '';
+    }
+    var state = {
+        category: readActive('category'),
+        region:   readActive('region'),
+        version:  readActive('version'),
+        offset: 0,
+        q: ''
+    };
+
+    // 点击 chip → 同组单选 → 重新加载任务列表
+    function toggle(btn, group) {
+        if (!btn) return;
+        var row = btn.parentNode;
+        var value = btn.getAttribute('data-value') || '';
+        row.querySelectorAll('.sb-chip').forEach(function(c){ c.classList.remove('active'); });
+        btn.classList.add('active');
+        state[group] = value;
+        state.offset = 0;
+        loadMissions();
+    }
+
+    function buildParams() {
+        var p = new URLSearchParams();
+        if (state.category) p.set('category', state.category);
+        if (state.region)   p.set('region',   state.region);
+        if (state.version)  p.set('version',  state.version);
+        p.set('offset', state.offset);
+        p.set('limit', '50');
+        return p;
+    }
+
+    function loadMissions() {
+        var box = document.getElementById('sb-mission-list');
+        if (!box) return;
+        if (state.offset === 0) box.innerHTML = '<div class="sb-mission-empty">加载中...</div>';
+        fetch('/api/missions_html?' + buildParams().toString())
+            .then(function(r){ return r.text(); })
+            .then(function(html){
+                if (state.offset === 0) {
+                    box.innerHTML = html;
+                } else {
+                    var oldBtn = box.querySelector('.sb-mission-load-more');
+                    if (oldBtn) oldBtn.remove();
+                    box.insertAdjacentHTML('beforeend', html);
+                }
+                bindMissionItems();
+                updateFilteredCount();
+            })
+            .catch(function(){
+                if (state.offset === 0) box.innerHTML = '<div class="sb-mission-empty">加载失败，请重试</div>';
+            });
+    }
+
+    // "加载更多" 按钮：递增 offset 后追加请求
+    function loadMore(btn) {
+        if (!btn || btn.classList.contains('loading')) return;
+        btn.classList.add('loading');
+        btn.textContent = '加载中...';
+        state.offset = parseInt(btn.getAttribute('data-offset') || '50', 10);
+        loadMissions();
+    }
+
+    // 任务标题本地过滤（不影响后端筛选总数）
+    function filterMissions(q) {
+        state.q = (q || '').trim().toLowerCase();
+        var items = document.querySelectorAll('#sb-mission-list .sb-mission-item');
+        items.forEach(function(it){
+            var title = (it.getAttribute('data-title') || '').toLowerCase();
+            it.style.display = (state.q === '' || title.indexOf(state.q) !== -1) ? '' : 'none';
+        });
+    }
+
+    // 给任务卡片绑定 click → navigateTo('/mission/ID')
+    function bindMissionItems() {
+        document.querySelectorAll('#sb-mission-list .sb-mission-item:not([data-bound])').forEach(function(a){
+            a.setAttribute('data-bound', '1');
+            a.addEventListener('click', function(e){
+                e.preventDefault();
+                var mid = a.getAttribute('data-mid');
+                if (mid) navigateTo('/mission/' + encodeURIComponent(mid));
+            });
+        });
+    }
+
+    // 同步筛选计数：已显示 + "加载更多" 按钮中剩余数
+    function updateFilteredCount() {
+        var el = document.getElementById('sb-filtered-count');
+        if (!el) return;
+        var items = document.querySelectorAll('#sb-mission-list .sb-mission-item').length;
+        var moreBtn = document.querySelector('#sb-mission-list .sb-mission-load-more');
+        if (moreBtn) {
+            var m = (moreBtn.textContent || '').match(/剩余\s*(\d+)/);
+            if (m) items += parseInt(m[1], 10);
+        }
+        el.textContent = items;
+    }
+
+    return {
+        toggle: toggle,
+        loadMissions: loadMissions,
+        loadMore: loadMore,
+        filterMissions: filterMissions,
+        getState: function(){ return state; }
+    };
+})();
+
+// 覆盖全局 loadMoreMissions：让服务端生成的"加载更多"按钮路由到 FilterState
+(function(){
+    var __origLoadMore = window.loadMoreMissions;
+    window.loadMoreMissions = function(btn) {
+        if (window.FilterState && btn && btn.closest('#sb-mission-list')) {
+            FilterState.loadMore(btn);
+        } else if (typeof __origLoadMore === 'function') {
+            __origLoadMore(btn);
+        }
+    };
+})();
+
+// 侧栏挂载后：首次加载任务列表
+(function(){
+    setTimeout(function(){ FilterState.loadMissions(); }, 50);
+})();
+</script>

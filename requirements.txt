@@ -1,0 +1,10 @@
+# 星穹铁道剧情档案室 — 运行依赖
+# Web 应用（pin 兼容版本，避免 Starlette 1.x 的 TemplateResponse API 变更）
+fastapi>=0.110.0,<0.115.0
+uvicorn[standard]>=0.27.0
+jinja2>=3.1.0
+
+# 数据更新器（爬虫）
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0

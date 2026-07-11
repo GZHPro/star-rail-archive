@@ -1,0 +1,298 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 星穹藏书 — 3D 圆形书架环 #}
+<div class="wiki-hero">
+    <h1>{{ icon('book-marked', 'icon-gold') }} 星穹藏书</h1>
+    <div class="sub">星海轮盘 · 共 {{ total_books }} 卷 · 拖动旋转，点击书脊翻阅</div>
+</div>
+
+{% if not has_books_module %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('library') }}</div>
+    <div class="empty-title">书籍模块未加载</div>
+    <div class="empty-hint">请确保 books.py 可用且数据文件已放置</div>
+</div>
+{% elif total_books == 0 %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('library') }}</div>
+    <div class="empty-title">暂无书籍数据</div>
+    <div class="empty-hint">请将书籍源文件放到 data/ 目录</div>
+</div>
+{% else %}
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ total_books }}</div>
+        <div class="lbl">总藏书</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ grouped_books|length }}</div>
+        <div class="lbl">分类数</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ grouped_books.values()|map('length')|sum }}</div>
+        <div class="lbl">书脊数</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">3D</div>
+        <div class="lbl">环形陈列</div>
+    </div>
+</div>
+
+<div class="book-cat-tabs" id="book-cat-tabs">
+    {% for cat in grouped_books %}
+    <button class="book-cat-tab{% if loop.first %} active{% endif %}" data-category="{{ cat|esc }}">{{ cat|esc }}</button>
+    {% endfor %}
+</div>
+
+<div class="book-shelf-container">
+    <div class="book-shelf-3d" id="book-shelf-3d" tabindex="0" aria-label="3D 书架，可拖动旋转">
+        <button class="book-nav-btn prev" id="book-nav-prev" aria-label="上一本">{{ icon('chevron-left') }}</button>
+        <button class="book-nav-btn next" id="book-nav-next" aria-label="下一本">{{ icon('chevron-right') }}</button>
+        <div class="book-ring" id="book-ring"></div>
+    </div>
+    <div class="book-pos-indicator" id="book-pos-indicator">— / —</div>
+    <div class="book-detail-panel" id="book-detail-panel">
+        <div class="book-detail-title" id="book-detail-title">{{ icon('book-open', 'icon-gold') }} 选择一本书脊查看详情</div>
+        <div class="book-detail-meta" id="book-detail-meta">悬停或拖动环形书架，点击任意书脊打开</div>
+    </div>
+</div>
+
+<script>
+window.__BOOKS_DATA = {
+    categories: [{% for cat in grouped_books %}{{ cat|tojson }}{% if not loop.last %},{% endif %}{% endfor %}],
+    books: {
+{% for cat in grouped_books %}{% set bks = grouped_books[cat] %}
+        {{ cat|tojson }}: [
+{% for b in bks %}
+            {title:{{ b.title|tojson }},region:{{ (b.region or '')|tojson }},url:'/wiki/book/{{ b.title|urlencode }}'}{% if not loop.last %},{% endif %}{% endfor %}
+        ]{% if not loop.last %},{% endif %}
+{% endfor %}
+    }
+};
+(function(){
+    var DATA = window.__BOOKS_DATA;
+    var ring = document.getElementById('book-ring');
+    var shelf = document.getElementById('book-shelf-3d');
+    var prevBtn = document.getElementById('book-nav-prev');
+    var nextBtn = document.getElementById('book-nav-next');
+    var indicator = document.getElementById('book-pos-indicator');
+    var detailTitle = document.getElementById('book-detail-title');
+    var detailMeta = document.getElementById('book-detail-meta');
+    var panel = document.getElementById('book-detail-panel');
+    var tabs = document.querySelectorAll('#book-cat-tabs .book-cat-tab');
+
+    // Palette of book hues (gold/purple/blue/emerald/pink/cyan)
+    var HUES = [42, 268, 205, 158, 340, 188, 30, 280];
+    var BOOK_W = 42;
+
+    var state = {
+        cat: DATA.categories[0] || '',
+        index: 0,
+        rotation: 0,        // current rotateY in degrees applied to ring
+        autoRotate: true,
+        radius: 220
+    };
+
+    function computeRadius(n) {
+        // Books just-touch radius = (w/2) / tan(π/n); pad with ~1.6x gap
+        if (n <= 1) return 0;
+        var base = (BOOK_W / 2) / Math.tan(Math.PI / n);
+        return Math.max(170, base * 1.55);
+    }
+
+    function renderRing() {
+        var books = DATA.books[state.cat] || [];
+        var n = books.length;
+        state.radius = computeRadius(n);
+        ring.style.transform = 'translateZ(-' + state.radius + 'px) rotateY(' + state.rotation + 'deg)';
+        ring.innerHTML = '';
+        if (n === 0) return;
+        var angleStep = 360 / n;
+        for (var i = 0; i < n; i++) {
+            var b = books[i];
+            var angle = i * angleStep;
+            var hue = HUES[i % HUES.length];
+            var spine = document.createElement('div');
+            spine.className = 'book-spine-3d';
+            spine.style.setProperty('--book-h', hue);
+            spine.style.transform = 'rotateY(' + angle + 'deg) translateZ(' + state.radius + 'px)';
+            spine.setAttribute('data-idx', i);
+            spine.setAttribute('tabindex', '0');
+            spine.setAttribute('role', 'button');
+            spine.setAttribute('aria-label', b.title);
+            spine.innerHTML =
+                '<span class="spine-band"></span>' +
+                '<span class="spine-title">' + escapeHtml(b.title) + '</span>' +
+                '<span class="spine-stars">✦ ✦ ✦</span>';
+            (function(idx, book){
+                spine.addEventListener('click', function(e){
+                    e.stopPropagation();
+                    if (state._dragMoved) return;
+                    selectBook(idx);
+                });
+                spine.addEventListener('keydown', function(e){
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectBook(idx); }
+                });
+                spine.addEventListener('mouseenter', function(){
+                    previewBook(idx);
+                });
+            })(i, b);
+            ring.appendChild(spine);
+        }
+        updateActive();
+        updateIndicator();
+    }
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+    function selectBook(i) {
+        state.index = i;
+        state.autoRotate = false;
+        // rotate ring so that book i faces front (angle 0)
+        var n = (DATA.books[state.cat] || []).length;
+        if (n > 0) {
+            var angleStep = 360 / n;
+            state.rotation = -i * angleStep;
+            ring.style.transform = 'translateZ(-' + state.radius + 'px) rotateY(' + state.rotation + 'deg)';
+        }
+        updateActive();
+        updateIndicator();
+        showDetail(i);
+    }
+
+    function previewBook(i) {
+        // soft preview without rotating
+        var books = DATA.books[state.cat] || [];
+        var b = books[i];
+        if (!b) return;
+        detailTitle.innerHTML = '{{ icon("book-open", "icon-gold")|replace("\n","") }} ' + escapeHtml(b.title);
+        detailMeta.textContent = b.region ? ('分类：' + b.region) : '点击书脊打开';
+    }
+
+    function showDetail(i) {
+        var books = DATA.books[state.cat] || [];
+        var b = books[i];
+        if (!b) return;
+        panel.style.borderColor = 'rgba(232,197,71,0.4)';
+        detailTitle.innerHTML = '{{ icon("book-open", "icon-gold")|replace("\n","") }} ' + escapeHtml(b.title);
+        var metaParts = [];
+        if (b.region) metaParts.push('归属：' + escapeHtml(b.region));
+        metaParts.push('序号 ' + (i+1) + ' / ' + books.length);
+        detailMeta.innerHTML = metaParts.join(' · ') +
+            ' <a class="book-detail-open" href="#" onclick="event.preventDefault();navigateTo(\'' + b.url + '\')">{{ icon("book-open")|replace("\n","") }} 翻开此书</a>';
+    }
+
+    function updateActive() {
+        var spines = ring.querySelectorAll('.book-spine-3d');
+        spines.forEach(function(s, i){
+            if (i === state.index) s.classList.add('active');
+            else s.classList.remove('active');
+        });
+    }
+
+    function updateIndicator() {
+        var books = DATA.books[state.cat] || [];
+        if (books.length === 0) { indicator.textContent = '— / —'; return; }
+        indicator.textContent = (state.index + 1) + ' / ' + books.length + '  ·  ' + state.cat;
+    }
+
+    function step(d) {
+        var books = DATA.books[state.cat] || [];
+        if (books.length === 0) return;
+        state.autoRotate = false;
+        state.index = (state.index + d + books.length) % books.length;
+        selectBook(state.index);
+    }
+
+    prevBtn.addEventListener('click', function(){ step(-1); });
+    nextBtn.addEventListener('click', function(){ step(1); });
+
+    // Keyboard nav on shelf
+    shelf.addEventListener('keydown', function(e){
+        if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+    });
+
+    // Tabs
+    tabs.forEach(function(t){
+        t.addEventListener('click', function(){
+            tabs.forEach(function(x){ x.classList.remove('active'); });
+            t.classList.add('active');
+            state.cat = t.getAttribute('data-category');
+            state.index = 0;
+            state.rotation = 0;
+            state.autoRotate = true;
+            renderRing();
+            showDetail(0);
+        });
+    });
+
+    // Drag to rotate
+    var dragStartX = null, dragStartRot = 0, lastX = null;
+    state._dragMoved = false;
+    function onDown(e){
+        dragStartX = (e.touches ? e.touches[0].clientX : e.clientX);
+        lastX = dragStartX;
+        dragStartRot = state.rotation;
+        state._dragMoved = false;
+        state.autoRotate = false;
+        ring.classList.add('no-transition');
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+        document.addEventListener('touchmove', onMove, {passive:false});
+        document.addEventListener('touchend', onUp);
+        e.preventDefault();
+    }
+    function onMove(e){
+        if (dragStartX === null) return;
+        var x = (e.touches ? e.touches[0].clientX : e.clientX);
+        var dx = x - dragStartX;
+        if (Math.abs(dx) > 4) state._dragMoved = true;
+        state.rotation = dragStartRot + dx * 0.4;
+        ring.style.transform = 'translateZ(-' + state.radius + 'px) rotateY(' + state.rotation + 'deg)';
+        if (e.cancelable) e.preventDefault();
+    }
+    function onUp(){
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+        ring.classList.remove('no-transition');
+        // snap to nearest book
+        var books = DATA.books[state.cat] || [];
+        if (books.length === 0) return;
+        var angleStep = 360 / books.length;
+        var i = Math.round(-state.rotation / angleStep);
+        i = ((i % books.length) + books.length) % books.length;
+        state.index = i;
+        selectBook(i);
+        setTimeout(function(){ state._dragMoved = false; }, 100);
+    }
+    shelf.addEventListener('mousedown', onDown);
+    shelf.addEventListener('touchstart', onDown, {passive:false});
+
+    // Auto-rotate when idle
+    var idleTimer = null;
+    function scheduleAuto(){
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(function(){ state.autoRotate = true; }, 4000);
+    }
+    shelf.addEventListener('mouseenter', function(){ state.autoRotate = false; clearTimeout(idleTimer); });
+    shelf.addEventListener('mouseleave', scheduleAuto);
+    scheduleAuto();
+
+    function tick(){
+        if (state.autoRotate) {
+            state.rotation -= 0.12;
+            ring.style.transform = 'translateZ(-' + state.radius + 'px) rotateY(' + state.rotation + 'deg)';
+        }
+        requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+
+    // Init
+    renderRing();
+    showDetail(0);
+})();
+</script>
+{% endif %}

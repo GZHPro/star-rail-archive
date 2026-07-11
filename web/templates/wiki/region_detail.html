@@ -1,0 +1,80 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 地区详情 #}
+<span data-region="{{ region_name|esc }}" hidden></span>
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/regions')">地区图鉴</a>
+        <span class="sep">›</span>
+        <span class="text-blue">{{ region_name|esc }}</span>
+    </div>
+</div>
+
+<div class="content-header" style="border-left:3px solid #67C7FF;">
+    <h1>{{ icon('map') }} {{ region_name|esc }}</h1>
+    <div class="sub">
+        {% if region_info and region_info.intro %}{{ region_info.intro|esc }}{% else %}星穹铁道世界中的地区{% endif %}
+        {% if region_info and region_info.version_first %} · 首次出现于 v{{ region_info.version_first|esc }}{% endif %}
+    </div>
+</div>
+
+<div class="bento-grid">
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('book-open') }}</div>
+        <div class="stat-num blue">{{ missions|length }}</div>
+        <div class="stat-desc">任务数量</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('users') }}</div>
+        <div class="stat-num">{{ speakers|length }}</div>
+        <div class="stat-desc">登场角色</div>
+    </div>
+    <div class="bento-card">
+        <div class="stat-icon">{{ icon('calendar') }}</div>
+        <div class="stat-num pink">{{ by_version|length }}</div>
+        <div class="stat-desc">涉及版本</div>
+    </div>
+</div>
+
+{# 登场角色 #}
+{% if speakers %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('users') }}</span>
+    <span class="band-title">登场角色</span>
+    <span class="band-line"></span>
+    <span class="band-count">前 {{ speakers|length }} 位</span>
+</div>
+<div class="char-grid">
+    {% for name in speakers %}
+    {% set sty = name|char_style %}
+    <a class="char-card" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ name|urlencode }}')">
+        <div class="avatar" style="background:{{ sty.bg }};color:{{ sty.color }};">{{ sty.initial }}</div>
+        <div class="name">{{ name|esc }}</div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# 按版本列出任务 #}
+<div class="section-band">
+    <span class="band-icon">{{ icon('calendar') }}</span>
+    <span class="band-title">按版本查看任务</span>
+    <span class="band-line"></span>
+</div>
+{% for ver, ms in by_version %}
+<div class="mission-card" class="mt-2">
+    <h2 class="text-blue" style="border-left:3px solid #67C7FF;padding-left:0.75rem;margin:0 0 10px !important;font-size:1.1rem !important;border-bottom:none;">v{{ ver|esc }} · {{ ms|length }} 个任务</h2>
+    <div class="grid-auto">
+        {% for m in ms %}
+        <a class="task-tile" href="#" onclick="event.preventDefault();navigateTo('/mission/{{ m.mission_id|esc }}')" >
+            <span class="tile-icon">{{ icon('book-open') }}</span>
+            <div class="tile-body">
+                <div class="tile-title">{{ m.title|esc }}</div>
+                <div class="tile-meta">{{ m.category|esc }}{% if m.sub_chapter %} · {{ m.sub_chapter|esc }}{% endif %}</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}

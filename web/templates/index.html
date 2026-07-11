@@ -1,0 +1,1013 @@
+{% from "icons.html" import icon, icon_text %}
+{# ========================================================================
+   Flagship Home Page - 星穹铁道剧情档案室
+   Animated hero + bento stats + quick links + top10 + regions/categories
+   + version strip + recent/bookmarks + reading progress + cmd palette
+   + keyboard shortcuts + magnetic 3D tilt + scroll progress + FAB + toast
+   ======================================================================== #}
+<style>
+/* ===== Hero ===== */
+.fx-home{position:relative;}
+.fx-hero{position:relative;overflow:hidden;border-radius:22px;padding:54px 36px 44px;margin-bottom:26px;background:linear-gradient(135deg,rgba(15,26,43,0.88) 0%,rgba(26,42,74,0.65) 100%);border:1px solid rgba(232,197,71,0.25);box-shadow:0 14px 44px rgba(0,0,0,0.45),inset 0 1px 0 rgba(255,255,255,0.10),0 0 28px rgba(167,139,250,0.10);min-height:300px;}
+.fx-hero::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,rgba(232,197,71,0.5) 20%,rgba(167,139,250,0.6) 50%,rgba(232,197,71,0.5) 80%,transparent 100%);pointer-events:none;z-index:3;}
+.fx-nebula{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit;}
+.fx-nebula span{position:absolute;border-radius:50%;filter:blur(60px);opacity:0.55;animation:fxNebulaFloat 18s ease-in-out infinite alternate;}
+.fx-nebula .nb1{width:340px;height:340px;background:radial-gradient(circle,#9F7AFF 0%,transparent 70%);top:-100px;left:-80px;animation-duration:22s;}
+.fx-nebula .nb2{width:380px;height:380px;background:radial-gradient(circle,#67C7FF 0%,transparent 70%);top:-60px;right:-100px;animation-duration:26s;animation-delay:-3s;}
+.fx-nebula .nb3{width:300px;height:300px;background:radial-gradient(circle,#FF8AAE 0%,transparent 70%);bottom:-120px;left:40%;animation-duration:20s;animation-delay:-6s;opacity:0.4;}
+@keyframes fxNebulaFloat{0%{transform:translate(0,0) scale(1);}50%{transform:translate(30px,-20px) scale(1.1);}100%{transform:translate(-20px,30px) scale(0.95);}}
+.fx-grid-overlay{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(212,175,55,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(212,175,55,0.04) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,#000 30%,transparent 80%);opacity:0.7;}
+
+/* Hero orbit rings — signature "aeon orbit" decoration */
+.fx-hero-rings{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0.4;z-index:1;}
+.fx-hero-rings .ring{position:absolute;border-radius:50%;border:1px solid transparent;}
+.fx-hero-rings .ring-1{width:480px;height:480px;border-color:rgba(232,197,71,0.18);border-top-color:rgba(232,197,71,0.45);border-right-color:rgba(232,197,71,0.25);animation:ringSpin 24s linear infinite;}
+.fx-hero-rings .ring-2{width:680px;height:680px;border-color:rgba(167,139,250,0.12);border-top-color:rgba(167,139,250,0.35);border-left-color:rgba(167,139,250,0.2);animation:ringSpin 36s linear infinite reverse;}
+.fx-hero-rings .ring-3{width:880px;height:880px;border-color:rgba(94,180,255,0.08);border-bottom-color:rgba(94,180,255,0.28);animation:ringSpin 48s linear infinite;}
+@keyframes ringSpin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+@media(max-width:900px){.fx-hero-rings .ring-1{width:340px;height:340px;}.fx-hero-rings .ring-2{width:480px;height:480px;}.fx-hero-rings .ring-3{width:620px;height:620px;}}
+
+.fx-hero-content{position:relative;z-index:2;}
+.fx-greeting{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.25);border-radius:999px;color:var(--hsr-gold-light);font-size:0.78rem;letter-spacing:0.06em;margin-bottom:14px;animation:fxFadeDown 0.6s var(--ease-out-expo) both;}
+.fx-greeting .dot{width:6px;height:6px;border-radius:50%;background:var(--hsr-green);box-shadow:0 0 8px var(--hsr-green);animation:pulse 2s ease-in-out infinite;}
+@keyframes fxFadeDown{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);}}
+.fx-star-title{font-size:2.8rem;font-weight:800;line-height:1.12;letter-spacing:0.025em;background:linear-gradient(135deg,#F8E9B0 0%,#E8C547 35%,#A78BFA 75%,#C4B5FD 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 12px rgba(232,197,71,0.25));animation:fxTitleIn 0.9s var(--ease-out-expo) 0.1s both;}
+@keyframes fxTitleIn{from{opacity:0;transform:translateY(14px) scale(0.97);filter:blur(4px);}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0);}}
+.fx-star-title .star{display:inline-block;color:#D4AF37;-webkit-text-fill-color:#D4AF37;margin:0 4px;animation:fxStarTwinkle 3s ease-in-out infinite;}
+@keyframes fxStarTwinkle{0%,100%{opacity:1;text-shadow:0 0 12px rgba(212,175,55,0.8);}50%{opacity:0.6;text-shadow:0 0 4px rgba(212,175,55,0.3);}}
+.fx-subtitle{color:var(--hsr-text-dim);font-size:0.92rem;line-height:1.7;margin:10px 0 18px;max-width:720px;animation:fxFadeDown 0.7s var(--ease-out-expo) 0.25s both;}
+.fx-tag-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;animation:fxFadeDown 0.7s var(--ease-out-expo) 0.35s both;}
+.fx-tag{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:rgba(255,255,255,0.04);border:1px solid rgba(212,175,55,0.2);border-radius:999px;color:var(--hsr-text-dim);font-size:0.76rem;transition:all 0.25s var(--ease-out);}
+.fx-tag:hover{background:rgba(212,175,55,0.1);border-color:rgba(212,175,55,0.4);color:var(--hsr-gold-light);transform:translateY(-1px);}
+.fx-tag .tdot{width:6px;height:6px;border-radius:50%;background:var(--hsr-green);box-shadow:0 0 6px var(--hsr-green);}
+.fx-cta-row{display:flex;gap:12px;flex-wrap:wrap;animation:fxFadeDown 0.7s var(--ease-out-expo) 0.45s both;}
+.fx-cta-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:10px;font-size:0.88rem;font-weight:600;cursor:pointer;text-decoration:none;border:1px solid transparent;transition:all 0.3s var(--ease-out-expo);font-family:inherit;position:relative;overflow:hidden;}
+.fx-cta-btn.primary{background:linear-gradient(135deg,#E8C547 0%,#A78BFA 100%);color:#0A1929;border-color:rgba(232,197,71,0.65);box-shadow:0 8px 24px rgba(232,197,71,0.32),0 0 18px rgba(167,139,250,0.18),inset 0 1px 0 rgba(255,255,255,0.25);}
+.fx-cta-btn.primary:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 36px rgba(232,197,71,0.45),0 0 28px rgba(167,139,250,0.28),inset 0 1px 0 rgba(255,255,255,0.3);}
+.fx-cta-btn.ghost{background:rgba(255,255,255,0.04);border-color:rgba(212,175,55,0.3);color:var(--hsr-gold-light);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);}
+.fx-cta-btn.ghost:hover{background:rgba(212,175,55,0.1);border-color:rgba(212,175,55,0.5);transform:translateY(-2px);}
+.fx-cta-btn .kbd-hint{display:inline-block;padding:1px 6px;background:rgba(0,0,0,0.25);border:1px solid rgba(255,255,255,0.15);border-radius:4px;font-size:0.68rem;font-family:ui-monospace,monospace;margin-left:6px;}
+
+/* ===== Section title ===== */
+.fx-section{margin:36px 0 16px;display:flex;align-items:center;gap:12px;}
+.fx-section .ic{font-size:1.25rem;color:var(--hsr-gold);filter:drop-shadow(0 0 8px rgba(232,197,71,0.4));}
+.fx-section .ic.icon{font-size:1.3rem;}
+.fx-section .tt{font-size:1.12rem;font-weight:700;color:var(--hsr-gold-light);letter-spacing:0.02em;text-shadow:0 0 12px rgba(232,197,71,0.25);}
+.fx-section .ln{flex:1;height:1px;background:linear-gradient(90deg,rgba(232,197,71,0.4),rgba(167,139,250,0.18) 50%,transparent);}
+.fx-section .ct{font-size:0.74rem;color:var(--hsr-text-muted);font-family:var(--font-mono);padding:3px 12px;background:linear-gradient(135deg,rgba(232,197,71,0.08),rgba(167,139,250,0.04));border:1px solid rgba(232,197,71,0.20);border-radius:999px;letter-spacing:0.04em;}
+
+/* ===== Bento stat cards ===== */
+.fx-bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:8px;}
+.fx-stat-card{position:relative;padding:24px 18px;background:linear-gradient(135deg,rgba(20,28,45,0.55),rgba(15,26,43,0.5));backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid rgba(255,255,255,0.10);border-radius:16px;box-shadow:0 10px 32px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.10),inset 0 -1px 0 rgba(0,0,0,0.18);text-align:center;cursor:pointer;text-decoration:none;color:var(--hsr-text);overflow:hidden;transition:transform 0.35s var(--ease-out-expo),box-shadow 0.35s var(--ease-out-expo),border-color 0.30s;}
+.fx-stat-card::before{content:"";position:absolute;inset:0;background:var(--glass-highlight);pointer-events:none;border-radius:inherit;}
+.fx-stat-card::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent 0%,var(--accent,var(--hsr-gold)) 30%,rgba(167,139,250,0.6) 50%,var(--accent,var(--hsr-gold)) 70%,transparent 100%);opacity:0.7;}
+.fx-stat-card:hover{transform:translateY(-5px);box-shadow:0 20px 48px rgba(0,0,0,0.55),0 0 0 1px rgba(232,197,71,0.35),0 0 28px rgba(232,197,71,0.18),inset 0 1px 0 rgba(255,255,255,0.16);border-color:rgba(232,197,71,0.45);}
+.fx-stat-card .si{font-size:1.8rem;margin-bottom:8px;filter:drop-shadow(0 2px 8px rgba(232,197,71,0.4));transition:transform 0.30s var(--ease-out-expo);}
+.fx-stat-card .si.icon{font-size:1.9rem;color:var(--hsr-gold);}
+.fx-stat-card:hover .si.icon{filter:drop-shadow(0 0 10px var(--hsr-gold));}
+.fx-stat-card:hover .si{transform:scale(1.12);}
+.fx-stat-card .sn{font-size:2.4rem;font-weight:800;line-height:1;font-feature-settings:"tnum";background:linear-gradient(135deg,var(--accent,var(--hsr-gold)),var(--hsr-purple));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(232,197,71,0.15));}
+.fx-stat-card .sl{color:var(--hsr-text-muted);font-size:0.78rem;margin-top:8px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;}
+.fx-stat-card.is-blue{--accent:var(--hsr-blue);}
+.fx-stat-card.is-pink{--accent:var(--hsr-pink);}
+.fx-stat-card.is-green{--accent:var(--hsr-green);}
+.fx-stat-card.is-purple{--accent:var(--hsr-purple);}
+
+/* ===== Quick links ===== */
+.fx-quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.fx-quick-card{position:relative;padding:18px 14px;background:var(--glass-bg);backdrop-filter:var(--glass-blur-light);-webkit-backdrop-filter:var(--glass-blur-light);border:1px solid rgba(255,255,255,0.08);border-radius:12px;cursor:pointer;text-decoration:none;color:var(--hsr-text);overflow:hidden;transition:border-color 0.25s,background 0.25s,transform 0.2s var(--ease-out-expo);transform-style:preserve-3d;will-change:transform;}
+.fx-quick-card::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(159,122,255,0.06),transparent 60%);opacity:0;transition:opacity 0.3s;pointer-events:none;border-radius:inherit;}
+.fx-quick-card:hover{border-color:rgba(212,175,55,0.4);background:var(--glass-bg-hover);}
+.fx-quick-card:hover::before{opacity:1;}
+.fx-quick-card .qi{font-size:1.5rem;margin-bottom:6px;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));}
+.fx-quick-card .qi .icon{font-size:1.6rem;color:var(--hsr-gold);opacity:0.9;}
+.fx-quick-card:hover .qi .icon{opacity:1;filter:drop-shadow(0 0 8px var(--hsr-gold));}
+.fx-quick-card .qt{font-size:0.88rem;font-weight:600;color:var(--hsr-gold-light);margin-bottom:2px;}
+.fx-quick-card .qh{font-size:0.7rem;color:var(--hsr-text-muted);line-height:1.4;}
+
+/* ===== Top 10 ranking ===== */
+.fx-top10{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:var(--glass-border);border-radius:14px;box-shadow:var(--glass-shadow);padding:16px 20px;position:relative;overflow:hidden;}
+.fx-top10::before{content:"";position:absolute;inset:0;background:var(--glass-highlight);pointer-events:none;border-radius:inherit;}
+.fx-top10 > *{position:relative;}
+.fx-top10-row{display:flex;align-items:center;gap:14px;padding:9px 6px;border-bottom:1px solid rgba(255,255,255,0.04);border-radius:8px;transition:background 0.2s,padding-left 0.2s;}
+.fx-top10-row:last-child{border-bottom:none;}
+.fx-top10-row:hover{background:rgba(212,175,55,0.06);padding-left:12px;}
+.fx-medal{flex:0 0 32px;text-align:center;font-weight:700;font-size:1rem;}
+.fx-medal.gold{color:#FFD56B;text-shadow:0 0 8px rgba(255,213,107,0.5);}
+.fx-medal.silver{color:#C0C8D0;}
+.fx-medal.bronze{color:#CD7F32;}
+.fx-medal.num{color:var(--hsr-text-muted);font-family:ui-monospace,monospace;font-size:0.9rem;}
+.fx-top10-name{flex:0 0 110px;font-weight:600;font-size:0.92rem;text-decoration:none;cursor:pointer;transition:filter 0.2s;}
+.fx-top10-name:hover{filter:brightness(1.25);}
+.fx-top10-track{flex:1;height:9px;background:rgba(0,0,0,0.4);border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,0.04);}
+.fx-top10-fill{height:100%;width:0;border-radius:4px;transition:width 1.4s var(--ease-out-expo);position:relative;overflow:hidden;}
+.fx-top10-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent);animation:fxBarShine 2.5s ease-in-out infinite;}
+@keyframes fxBarShine{0%{transform:translateX(-100%);}100%{transform:translateX(100%);}}
+.fx-top10-count{flex:0 0 50px;text-align:right;font-weight:700;color:var(--hsr-text);font-feature-settings:"tnum";font-size:0.92rem;}
+
+/* ===== Dual column grid ===== */
+.fx-dual{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fx-panel{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:var(--glass-border);border-radius:14px;box-shadow:var(--glass-shadow);padding:14px 16px;position:relative;overflow:hidden;}
+.fx-panel::before{content:"";position:absolute;inset:0;background:var(--glass-highlight);pointer-events:none;border-radius:inherit;}
+.fx-panel > *{position:relative;}
+.fx-panel-title{display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:600;color:var(--hsr-gold);margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(212,175,55,0.12);}
+.fx-region-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fx-region-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(15,26,43,0.5);border:1px solid rgba(103,199,255,0.15);border-left:3px solid var(--hsr-blue);border-radius:8px;cursor:pointer;text-decoration:none;color:var(--hsr-text);transition:all 0.25s var(--ease-out);}
+.fx-region-card:hover{background:rgba(103,199,255,0.08);border-left-color:var(--hsr-blue);transform:translateX(3px);}
+.fx-region-card .ri{font-size:1.1rem;flex-shrink:0;}
+.fx-region-card .rn{font-size:0.86rem;font-weight:500;color:var(--hsr-gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-region-card .rc{font-size:0.7rem;color:var(--hsr-text-muted);}
+.fx-cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fx-cat-card{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(15,26,43,0.5);border:1px solid rgba(159,122,255,0.15);border-left:3px solid var(--hsr-purple);border-radius:8px;cursor:pointer;text-decoration:none;color:var(--hsr-text);transition:all 0.25s var(--ease-out);}
+.fx-cat-card:hover{background:rgba(159,122,255,0.08);transform:translateX(3px);}
+.fx-cat-card .ci{font-size:1.1rem;flex-shrink:0;}
+.fx-cat-card .ct-body{flex:1;min-width:0;}
+.fx-cat-card .ct-name{font-size:0.82rem;font-weight:500;color:var(--hsr-gold-light);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-cat-card .ct-cnt{font-size:0.78rem;color:var(--hsr-purple);font-weight:700;font-feature-settings:"tnum";}
+
+/* ===== Version strip ===== */
+.fx-version-strip{background:var(--glass-bg);backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:var(--glass-border);border-radius:14px;box-shadow:var(--glass-shadow);padding:16px 18px;position:relative;overflow:hidden;}
+.fx-version-strip::before{content:"";position:absolute;inset:0;background:var(--glass-highlight);pointer-events:none;border-radius:inherit;}
+.fx-version-strip > *{position:relative;}
+.fx-version-bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:10px;overflow-x:auto;}
+.fx-ver-bar{flex:1;min-width:28px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;cursor:pointer;text-decoration:none;color:var(--hsr-text);height:100%;}
+.fx-ver-bar .vb-fill{width:100%;background:linear-gradient(180deg,#9F7AFF,#67C7FF);border-radius:3px 3px 0 0;min-height:4px;transition:filter 0.2s,transform 0.2s,height 1.2s var(--ease-out-expo);box-shadow:0 0 8px rgba(159,122,255,0.3);flex-shrink:0;}
+.fx-ver-bar:hover .vb-fill{filter:brightness(1.3);transform:scaleY(1.05);transform-origin:bottom;}
+.fx-ver-bar .vb-label{font-size:0.66rem;color:var(--hsr-text-muted);font-family:ui-monospace,monospace;white-space:nowrap;}
+.fx-ver-bar .vb-count{font-size:0.7rem;color:var(--hsr-blue);font-weight:600;font-feature-settings:"tnum";}
+
+/* ===== Recent + Bookmarks ===== */
+.fx-task-list{display:flex;flex-direction:column;gap:6px;}
+.fx-task-row{display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(15,26,43,0.4);border:1px solid rgba(255,255,255,0.06);border-left:3px solid var(--hsr-gold);border-radius:8px;cursor:pointer;text-decoration:none;color:var(--hsr-text);transition:all 0.25s var(--ease-out);}
+.fx-task-row.bm{border-left-color:var(--hsr-pink);}
+.fx-task-row:hover{background:rgba(212,175,55,0.06);transform:translateX(3px);}
+.fx-task-row .ti{font-size:1rem;flex-shrink:0;}
+.fx-task-row .tb{flex:1;min-width:0;}
+.fx-task-row .tt{font-size:0.84rem;font-weight:500;color:var(--hsr-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-task-row .tt:hover{color:var(--hsr-gold-light);}
+.fx-task-row .tm{font-size:0.7rem;color:var(--hsr-text-muted);margin-top:2px;}
+.fx-empty{text-align:center;padding:24px 12px;color:var(--hsr-text-muted);font-size:0.82rem;}
+.fx-empty .ei{font-size:1.8rem;opacity:0.5;margin-bottom:6px;}
+.fx-empty .ei.icon{font-size:2rem;color:var(--hsr-text-muted);}
+
+/* ===== Reading progress ===== */
+.fx-progress-card{background:linear-gradient(135deg,rgba(15,26,43,0.85),rgba(26,42,74,0.6));backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);border:1px solid rgba(127,224,138,0.25);border-radius:14px;box-shadow:var(--glass-shadow);padding:20px 24px;margin-top:18px;position:relative;overflow:hidden;}
+.fx-progress-card::before{content:"";position:absolute;inset:0;background:var(--glass-highlight);pointer-events:none;border-radius:inherit;}
+.fx-progress-card > *{position:relative;}
+.fx-progress-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.fx-progress-label{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--hsr-green);font-weight:600;text-transform:uppercase;letter-spacing:0.1em;}
+.fx-progress-stats{font-size:0.84rem;color:var(--hsr-text-dim);}
+.fx-progress-stats b{color:var(--hsr-green);font-feature-settings:"tnum";font-size:1rem;}
+.fx-progress-track{height:14px;background:rgba(0,0,0,0.4);border-radius:7px;overflow:hidden;border:1px solid rgba(127,224,138,0.15);position:relative;}
+.fx-progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--hsr-green),var(--hsr-blue),var(--hsr-purple));border-radius:6px;transition:width 1.6s var(--ease-out-expo);position:relative;overflow:hidden;}
+.fx-progress-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.4),transparent);animation:fxBarShine 2s ease-in-out infinite;}
+.fx-progress-pct{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:0.74rem;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,0.8);font-feature-settings:"tnum";z-index:2;}
+.fx-progress-foot{display:flex;justify-content:space-between;margin-top:10px;font-size:0.76rem;color:var(--hsr-text-muted);flex-wrap:wrap;gap:6px;}
+.fx-progress-foot .badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;background:rgba(255,138,174,0.1);border:1px solid rgba(255,138,174,0.25);border-radius:999px;color:var(--hsr-pink);font-weight:600;}
+
+/* ===== Footer ===== */
+.fx-footer{text-align:center;padding:30px 0 16px;color:var(--hsr-text-muted);font-size:0.76rem;border-top:1px solid rgba(212,175,55,0.15);margin-top:36px;position:relative;}
+.fx-footer::before{content:"";position:absolute;top:-1px;left:50%;transform:translateX(-50%);width:100px;height:1px;background:linear-gradient(90deg,transparent,var(--hsr-gold),transparent);}
+.fx-footer .ft-title{color:var(--hsr-gold-light);font-weight:600;letter-spacing:0.08em;margin-bottom:6px;font-size:0.86rem;}
+.fx-footer .ft-links{margin-top:8px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.fx-footer .ft-links a{color:var(--hsr-text-muted);font-size:0.74rem;transition:color 0.2s;}
+.fx-footer .ft-links a:hover{color:var(--hsr-gold);}
+
+/* ===== Ticker tips ===== */
+.fx-ticker{margin:0 0 18px;padding:9px 16px;background:rgba(15,26,43,0.6);backdrop-filter:var(--glass-blur-light);-webkit-backdrop-filter:var(--glass-blur-light);border:1px solid rgba(212,175,55,0.18);border-radius:10px;display:flex;align-items:center;gap:12px;overflow:hidden;}
+.fx-ticker .tk-label{flex-shrink:0;font-size:0.72rem;color:var(--hsr-gold);font-weight:600;letter-spacing:0.1em;padding:2px 8px;background:rgba(212,175,55,0.08);border:1px solid rgba(212,175,55,0.2);border-radius:4px;}
+.fx-ticker .tk-body{flex:1;overflow:hidden;white-space:nowrap;}
+.fx-ticker .tk-text{display:inline-block;font-size:0.82rem;color:var(--hsr-text-dim);transition:opacity 0.4s ease-out;line-height:1.5;}
+.fx-ticker .tk-text.fade{opacity:0;}
+
+/* ===== Reveal animation ===== */
+@keyframes fxCardRipple{from{opacity:0.8;transform:translate(-50%,-50%) scale(0.3);}to{opacity:0;transform:translate(-50%,-50%) scale(2);}}
+
+/* ===== Magnetic card 3D tilt ===== */
+.fx-quick-card.tilting{transition:border-color 0.25s,background 0.25s;}
+.fx-card-ripple{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(212,175,55,0.4) 0%,transparent 70%);transform:translate(-50%,-50%);pointer-events:none;width:200px;height:200px;animation:fxCardRipple 0.6s var(--ease-out) forwards;z-index:0;}
+@keyframes fxCardRipple{from{opacity:0.8;transform:translate(-50%,-50%) scale(0.3);}to{opacity:0;transform:translate(-50%,-50%) scale(2);}}
+
+/* ===== Scroll progress bar ===== */
+.fx-scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:10001;pointer-events:none;background:transparent;}
+.fx-scroll-progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--hsr-gold),var(--hsr-purple),var(--hsr-blue));box-shadow:0 0 8px rgba(212,175,55,0.6);transition:width 0.1s linear;}
+
+
+/* ===== Command palette ===== */
+.fx-cmd-overlay{position:fixed;inset:0;background:rgba(5,13,26,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:10003;display:none;align-items:flex-start;justify-content:center;padding-top:12vh;}
+.fx-cmd-overlay.open{display:flex;animation:fxFadeIn 0.2s ease-out;}
+.fx-cmd-panel{width:90%;max-width:620px;background:rgba(15,22,38,0.95);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(212,175,55,0.3);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;animation:fxCmdIn 0.25s var(--ease-out-expo);}
+@keyframes fxCmdIn{from{opacity:0;transform:translateY(-12px) scale(0.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.fx-cmd-input-wrap{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid rgba(212,175,55,0.15);}
+.fx-cmd-input-wrap .ic{color:var(--hsr-gold);font-size:1.1rem;}
+.fx-cmd-input{flex:1;background:transparent;border:none;outline:none;color:var(--hsr-text);font-size:1rem;font-family:inherit;}
+.fx-cmd-input::placeholder{color:var(--hsr-text-muted);}
+.fx-cmd-input-wrap .kbd-esc{padding:2px 8px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:4px;font-size:0.7rem;color:var(--hsr-text-muted);font-family:ui-monospace,monospace;}
+.fx-cmd-results{max-height:380px;overflow-y:auto;padding:6px;}
+.fx-cmd-section{padding:6px 12px;font-size:0.7rem;color:var(--hsr-text-muted);text-transform:uppercase;letter-spacing:0.1em;font-weight:600;}
+.fx-cmd-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:8px;cursor:pointer;text-decoration:none;color:var(--hsr-text);transition:background 0.15s;}
+.fx-cmd-item:hover,.fx-cmd-item.active{background:rgba(212,175,55,0.1);}
+.fx-cmd-item .ic{font-size:1.1rem;flex-shrink:0;width:24px;text-align:center;}
+.fx-cmd-item .body{flex:1;min-width:0;}
+.fx-cmd-item .ti{font-size:0.88rem;color:var(--hsr-gold-light);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-cmd-item .sb{font-size:0.74rem;color:var(--hsr-text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.fx-cmd-item .enter{font-size:0.66rem;color:var(--hsr-text-muted);font-family:ui-monospace,monospace;padding:2px 6px;background:rgba(255,255,255,0.05);border-radius:3px;flex-shrink:0;}
+.fx-cmd-empty{text-align:center;padding:30px 12px;color:var(--hsr-text-muted);font-size:0.84rem;}
+
+/* ===== Shortcut help modal ===== */
+.fx-shortcut-overlay{position:fixed;inset:0;background:rgba(5,13,26,0.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:10003;display:none;align-items:center;justify-content:center;padding:20px;}
+.fx-shortcut-overlay.open{display:flex;animation:fxFadeIn 0.2s ease-out;}
+.fx-shortcut-panel{width:90%;max-width:520px;background:rgba(15,22,38,0.95);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(212,175,55,0.3);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,0.6);overflow:hidden;animation:fxCmdIn 0.25s var(--ease-out-expo);}
+.fx-shortcut-head{padding:14px 18px;border-bottom:1px solid rgba(212,175,55,0.15);display:flex;align-items:center;justify-content:space-between;}
+.fx-shortcut-head .ti{font-size:1rem;font-weight:600;color:var(--hsr-gold-light);}
+.fx-shortcut-head .close{cursor:pointer;color:var(--hsr-text-muted);font-size:1.2rem;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:all 0.2s;}
+.fx-shortcut-head .close:hover{background:rgba(255,255,255,0.08);color:var(--hsr-text);}
+.fx-shortcut-body{padding:12px 18px 18px;max-height:60vh;overflow-y:auto;}
+.fx-shortcut-group{margin-bottom:14px;}
+.fx-shortcut-group .glabel{font-size:0.72rem;color:var(--hsr-text-muted);text-transform:uppercase;letter-spacing:0.1em;font-weight:600;margin-bottom:8px;}
+.fx-shortcut-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:0.84rem;}
+.fx-shortcut-row .desc{color:var(--hsr-text-dim);}
+.fx-kbd{display:inline-flex;align-items:center;gap:3px;}
+.fx-kbd kbd{display:inline-block;min-width:24px;padding:2px 7px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:4px;font-size:0.72rem;font-family:ui-monospace,monospace;color:var(--hsr-gold-light);text-align:center;box-shadow:0 1px 0 rgba(0,0,0,0.3);}
+
+/* ===== Toast ===== */
+.fx-toast{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:rgba(15,22,38,0.95);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(212,175,55,0.3);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);color:var(--hsr-text);font-size:0.84rem;animation:fxToastIn 0.3s var(--ease-out-expo);pointer-events:auto;}
+.fx-toast.success{border-color:rgba(127,224,138,0.4);color:var(--hsr-green);}
+.fx-toast.error{border-color:rgba(255,107,122,0.4);color:var(--hsr-red);}
+.fx-toast.info{border-color:rgba(103,199,255,0.4);color:var(--hsr-blue);}
+.fx-toast.fade{animation:fxToastOut 0.3s var(--ease-out-expo) forwards;}
+@keyframes fxToastIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fxToastOut{from{opacity:1;transform:translateY(0);}to{opacity:0;transform:translateY(8px);}}
+
+/* ===== Responsive ===== */
+@media(max-width:900px){
+  .fx-bento{grid-template-columns:repeat(2,1fr);}
+  .fx-quick-grid{grid-template-columns:repeat(3,1fr);}
+  .fx-dual{grid-template-columns:1fr;}
+  .fx-star-title{font-size:1.9rem;}
+  .fx-hero{padding:34px 22px 28px;}
+}
+@media(max-width:560px){
+  .fx-bento{grid-template-columns:1fr 1fr;}
+  .fx-quick-grid{grid-template-columns:repeat(2,1fr);}
+  .fx-region-list,.fx-cat-grid{grid-template-columns:1fr;}
+  .fx-star-title{font-size:1.6rem;}
+  .fx-cta-btn{padding:10px 16px;font-size:0.82rem;}
+}
+</style>
+
+{# ===================== HERO ===================== #}
+<div class="fx-home">
+  <section class="fx-hero">
+    <div class="fx-nebula" aria-hidden="true">
+      <span class="nb1"></span>
+      <span class="nb2"></span>
+      <span class="nb3"></span>
+    </div>
+    <div class="fx-grid-overlay" aria-hidden="true"></div>
+    <div class="fx-hero-rings" aria-hidden="true">
+      <div class="ring ring-1"></div>
+      <div class="ring ring-2"></div>
+      <div class="ring ring-3"></div>
+    </div>
+    <div class="fx-hero-content">
+      <div class="fx-greeting"><span class="dot"></span><span id="fx-greeting-text">欢迎回到星海旅程</span></div>
+      <h1 class="fx-star-title"><span class="star">★</span>星穹铁道<span class="star">·</span>剧情档案室</h1>
+      <p class="fx-subtitle">收录完整的星穹铁道主线、续闻、活动、同行任务文本与角色台词，配套版本时间线、地区图鉴、阵营图鉴、命途图鉴、角色关系网络与星海纪闻。提供 AI 剧情问答、全文检索与书签系统。</p>
+      <div class="fx-tag-row">
+        <span class="fx-tag"><span class="tdot"></span>实时同步</span>
+        <span class="fx-tag">{{ icon('calendar') }} v{{ versions[-1] if versions else '—' }}</span>
+        <span class="fx-tag">{{ icon('map') }} {{ regions|length }} 大地区</span>
+        <span class="fx-tag">{{ icon('users') }} {{ top_chars|length if top_chars else 0 }} 位活跃角色</span>
+        <span class="fx-tag">{{ icon('message-circle') }} {{ total_dialogues }} 句对话</span>
+      </div>
+      <div class="fx-cta-row">
+        <button class="fx-cta-btn primary" type="button" onclick="fxOpenCmdPalette()">
+          {{ icon('search') }} 搜索剧情 / 角色 / 任务
+          <span class="kbd-hint">⌘K</span>
+        </button>
+        <button class="fx-cta-btn ghost" type="button" onclick="fxRandomMission()">
+          {{ icon('dices') }} 随机探索一个任务
+        </button>
+      </div>
+    </div>
+  </section>
+
+  {# ===== Ticker tips ===== #}
+  <div class="fx-ticker">
+    <span class="tk-label">星海小知识</span>
+    <div class="tk-body"><span class="tk-text" id="fx-ticker-text">★ 卡芙卡是星核猎手的一员，擅长精神操控</span></div>
+  </div>
+
+  {# ===================== BENTO STATS ===================== #}
+  <div class="fx-section reveal">
+    <span class="ic">{{ icon('bar-chart') }}</span><span class="tt">数据概览</span><span class="ln"></span><span class="ct">实时</span>
+  </div>
+  <div class="fx-bento fx-stagger">
+    <a class="fx-stat-card reveal" href="#" onclick="event.preventDefault();fxNavigate('/wiki/timeline',event)" data-delay="0">
+      <div class="si">{{ icon('book-open') }}</div>
+      <div class="sn" data-count="{{ missions_count }}">0</div>
+      <div class="sl">剧情任务</div>
+    </a>
+    <a class="fx-stat-card is-blue reveal" href="#" onclick="event.preventDefault();fxNavigate('/wiki/characters',event)" data-delay="80">
+      <div class="si">{{ icon('users') }}</div>
+      <div class="sn" data-count="{{ top_chars|length if top_chars else 0 }}">0</div>
+      <div class="sl">活跃角色</div>
+    </a>
+    <a class="fx-stat-card is-pink reveal" href="#" onclick="event.preventDefault();fxNavigate('/wiki/character-stats',event)" data-delay="160">
+      <div class="si">{{ icon('message-circle') }}</div>
+      <div class="sn" data-count="{{ total_dialogues }}">0</div>
+      <div class="sl">角色对话</div>
+    </a>
+    <a class="fx-stat-card is-green reveal" href="#" onclick="event.preventDefault();fxNavigate('/wiki/bookmarks',event)" data-delay="240">
+      <div class="si">{{ icon('check-circle') }}</div>
+      <div class="sn" data-count="{{ visited_count }}">0</div>
+      <div class="sl">已读任务</div>
+    </a>
+  </div>
+
+  {# ===================== QUICK LINKS ===================== #}
+  <div class="fx-section reveal">
+    <span class="ic">{{ icon('rocket') }}</span><span class="tt">快速入口</span><span class="ln"></span><span class="ct">12 个图鉴</span>
+  </div>
+  <div class="fx-quick-grid fx-stagger">
+    {%- set quick_links = [
+      ("/wiki/search","search","全文搜索","检索所有任务与对白"),
+      ("/wiki/timeline","calendar","版本时间线","按版本浏览剧情"),
+      ("/wiki/regions","map","地区图鉴","按地区探索世界"),
+      ("/wiki/relationship","link","角色关系图","可视化角色网络"),
+      ("/wiki/factions","swords","阵营图鉴","了解各方势力"),
+      ("/wiki/paths","target","命途图鉴","探索命途与星神"),
+      ("/wiki/books","library","书架","游戏中所有书籍"),
+      ("/wiki/lore","book-open","星海纪闻","世界观与背景"),
+      ("/wiki/rewards","gift","奖励统计","任务奖励一览"),
+      ("/wiki/character-stats","bar-chart","角色统计","台词数据排行"),
+      ("/wiki/ai","bot","AI 问答","智能剧情问答"),
+      ("/wiki/bookmarks","bookmark","书签收藏","我的收藏夹")
+    ] -%}
+    {%- for url, icon_name, label, hint in quick_links -%}
+    <a class="fx-quick-card magnetic reveal" href="#" onclick="event.preventDefault();fxNavigate('{{ url }}',event)" data-delay="{{ loop.index0 * 40 }}">
+      <span class="qi">{{ icon(icon_name) }}</span>
+      <div class="qt">{{ label }}</div>
+      <div class="qh">{{ hint }}</div>
+    </a>
+    {%- endfor -%}
+  </div>
+
+  {# ===================== TOP 10 CHARACTERS ===================== #}
+  <div class="fx-section reveal">
+    <span class="ic">⭐</span><span class="tt">人气角色 Top 10</span><span class="ln"></span><span class="ct">按台词数</span>
+  </div>
+  {%- if top_chars -%}
+  <div class="fx-top10 reveal">
+    {%- for name, count in top_chars -%}
+    {%- set sty = name|char_style -%}
+    {%- set pct = (count / max_char_count * 100) if max_char_count > 0 else 0 -%}
+    {%- set medal_cls = 'gold' if loop.index == 1 else ('silver' if loop.index == 2 else ('bronze' if loop.index == 3 else 'num')) -%}
+    {%- set medal = '🥇' if loop.index == 1 else ('🥈' if loop.index == 2 else ('🥉' if loop.index == 3 else loop.index|string)) -%}
+    <div class="fx-top10-row">
+      <div class="fx-medal {{ medal_cls }}">{{ medal }}</div>
+      <a class="fx-top10-name" href="#" onclick="event.preventDefault();fxNavigate('/wiki/character/{{ name|urlencode }}',event)" style="color:{{ sty.color }};">{{ name|esc }}</a>
+      <div class="fx-top10-track">
+        <div class="fx-top10-fill" data-w="{{ pct|round(1) }}" style="background:linear-gradient(90deg,{{ sty.color }}66,{{ sty.color }});box-shadow:0 0 6px {{ sty.color }}66;"></div>
+      </div>
+      <div class="fx-top10-count">{{ count }}</div>
+    </div>
+    {%- endfor -%}
+  </div>
+  {%- else -%}
+  <div class="fx-empty"><div class="ei">{{ icon('users') }}</div>暂无角色数据</div>
+  {%- endif -%}
+
+  {# ===================== REGION + CATEGORY (DUAL) ===================== #}
+  <div class="fx-section reveal">
+    <span class="ic">{{ icon('globe') }}</span><span class="tt">地区与分类</span><span class="ln"></span><span class="ct">{{ regions|length }} 地区 · {{ cat_counter|length }} 分类</span>
+  </div>
+  <div class="fx-dual">
+    <div class="fx-panel reveal">
+      <div class="fx-panel-title">{{ icon('map') }} 剧情地区</div>
+      {%- if region_overview -%}
+      <div class="fx-region-list">
+        {%- for region, ms in region_overview -%}
+        <a class="fx-region-card" href="#" onclick="event.preventDefault();fxNavigate('/wiki/region/{{ region|urlencode }}',event)">
+          <span class="ri">{{ icon('map') }}</span>
+          <div style="flex:1;min-width:0;">
+            <div class="rn">{{ region|esc }}</div>
+            <div class="rc">{{ ms|length }} 个任务</div>
+          </div>
+        </a>
+        {%- endfor -%}
+      </div>
+      {%- else -%}
+      <div class="fx-empty"><div class="ei">{{ icon('map') }}</div>暂无地区数据</div>
+      {%- endif -%}
+    </div>
+    <div class="fx-panel reveal" data-delay="100">
+      <div class="fx-panel-title">{{ icon('folder') }} 任务分类</div>
+      {%- if cat_counter -%}
+      {%- set cat_icons = {"开拓任务":"swords","开拓续闻":"library","活动任务":"party-popper","冒险任务":"map","同行任务":"handshake","日常任务":"calendar","交互事件":"message-circle","终末任务":"moon"} -%}
+      <div class="fx-cat-grid">
+        {%- for cat, cnt in cat_counter.most_common() -%}
+        <a class="fx-cat-card" href="#" onclick="event.preventDefault();fxSelectCategory('{{ cat|esc }}')">
+          <span class="ci">{{ icon(cat_icons.get(cat, "scroll-text")) }}</span>
+          <div class="ct-body">
+            <div class="ct-name">{{ cat|esc }}</div>
+            <div class="ct-cnt">{{ cnt }} 个任务</div>
+          </div>
+        </a>
+        {%- endfor -%}
+      </div>
+      {%- else -%}
+      <div class="fx-empty"><div class="ei">{{ icon('folder') }}</div>暂无分类数据</div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {# ===================== VERSION DISTRIBUTION ===================== #}
+  <div class="fx-section reveal">
+    <span class="ic">{{ icon('calendar') }}</span><span class="tt">版本分布</span><span class="ln"></span><span class="ct">{{ version_counter|length }} 个版本</span>
+  </div>
+  {%- if version_counter -%}
+  {%- set max_ver_count = version_counter|map('last')|max -%}
+  <div class="fx-version-strip reveal">
+    <div class="fx-version-bars">
+      {%- for ver, cnt in version_counter -%}
+      {%- set h = (cnt / max_ver_count * 100) if max_ver_count > 0 else 0 -%}
+      {# Inline the final height directly — no longer depends on JS animation.
+         Container is 120px tall; leave ~30px for count+label = 90px usable.
+         Using px (not %) because flex column children don't honor % height reliably. #}
+      {%- set px_h = (h / 100 * 90)|round(1) -%}
+      {%- set px_h = [px_h, 4]|max -%}
+      <a class="fx-ver-bar" href="#" onclick="event.preventDefault();fxNavigate('/wiki/timeline',event)" title="v{{ ver|esc }} · {{ cnt }} 个任务">
+        <div class="vb-count">{{ cnt }}</div>
+        <div class="vb-fill" data-h="{{ h|round(0) }}" style="height:{{ px_h }}px;"></div>
+        <div class="vb-label">v{{ ver|esc }}</div>
+      </a>
+      {%- endfor -%}
+    </div>
+  </div>
+  {%- else -%}
+  <div class="fx-empty"><div class="ei">{{ icon('calendar') }}</div>暂无版本数据</div>
+  {%- endif -%}
+
+  {# ===================== RECENT + BOOKMARKS (DUAL) ===================== #}
+  <div class="fx-section reveal">
+    <span class="ic">{{ icon('book-open') }}</span><span class="tt">最近阅读 · 收藏书签</span><span class="ln"></span><span class="ct">{{ recent_missions|length }} + {{ bookmark_missions|length }}</span>
+  </div>
+  <div class="fx-dual">
+    <div class="fx-panel reveal">
+      <div class="fx-panel-title">{{ icon('clock') }} 最近阅读</div>
+      {%- if recent_missions -%}
+      {%- set cat_icons = {"开拓任务":"swords","开拓续闻":"library","活动任务":"party-popper","冒险任务":"map","同行任务":"handshake","日常任务":"calendar","交互事件":"message-circle","终末任务":"moon"} -%}
+      <div class="fx-task-list">
+        {%- for m in recent_missions -%}
+        <a class="fx-task-row" href="#" onclick="event.preventDefault();fxNavigate('/mission/{{ m.mission_id }}',event)">
+          <span class="ti">{{ icon(cat_icons.get(m.category, "scroll-text")) }}</span>
+          <div class="tb">
+            <div class="tt">{{ m.title|esc }}</div>
+            <div class="tm">{{ m.category|esc }} · v{{ m.version|esc }}{% if m.region %} · {{ m.region|esc }}{% endif %}</div>
+          </div>
+        </a>
+        {%- endfor -%}
+      </div>
+      {%- else -%}
+      <div class="fx-empty"><div class="ei">{{ icon('book-open') }}</div>尚未阅读任何任务<div style="margin-top:6px;font-size:0.74rem;">从侧栏选择任务开始你的星海旅程</div></div>
+      {%- endif -%}
+    </div>
+    <div class="fx-panel reveal" data-delay="100">
+      <div class="fx-panel-title">{{ icon('bookmark') }} 收藏书签</div>
+      {%- if bookmark_missions -%}
+      <div class="fx-task-list">
+        {%- for m, b in bookmark_missions -%}
+        <a class="fx-task-row bm" href="#" onclick="event.preventDefault();fxNavigate('/mission/{{ m.mission_id }}',event)">
+          <span class="ti">{{ icon('bookmark') }}</span>
+          <div class="tb">
+            <div class="tt">{{ m.title|esc }}</div>
+            <div class="tm">{{ m.category|esc }} · v{{ m.version|esc }}</div>
+          </div>
+        </a>
+        {%- endfor -%}
+      </div>
+      {%- else -%}
+      <div class="fx-empty"><div class="ei">{{ icon('bookmark') }}</div>暂无收藏书签<div style="margin-top:6px;font-size:0.74rem;">阅读任务时点击书签按钮即可收藏</div></div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {# ===================== READING PROGRESS ===================== #}
+  {%- set progress_pct = (visited_count / missions_count * 100)|int if missions_count > 0 else 0 -%}
+  <div class="fx-progress-card reveal">
+    <div class="fx-progress-head">
+      <div class="fx-progress-label">{{ icon('bar-chart') }} 阅读进度</div>
+      <div class="fx-progress-stats">已读 <b>{{ visited_count }}</b> / {{ missions_count }} 个任务</div>
+    </div>
+    <div class="fx-progress-track">
+      <div class="fx-progress-fill" data-w="{{ progress_pct }}"></div>
+      <div class="fx-progress-pct">{{ progress_pct }}%</div>
+    </div>
+    <div class="fx-progress-foot">
+      <span>继续探索星海，揭开每一段故事</span>
+      <span class="badge">{{ icon('bookmark') }} 收藏 <span data-stat="bookmarks">{{ bookmark_count }}</span> 个书签</span>
+    </div>
+  </div>
+
+  {# ===================== FOOTER ===================== #}
+  <div class="fx-footer">
+    <div class="ft-title">★ 星穹铁道剧情档案室 · Trailblazer Story Archive</div>
+    <div>数据来源于 BWIKI 公开整理 · 仅供学习交流使用 · FastAPI + HTMX + Jinja2</div>
+    <div class="ft-links">
+      <a href="#" onclick="event.preventDefault();fxNavigate('/wiki/search',event)">全文搜索</a>
+      <a href="#" onclick="event.preventDefault();fxNavigate('/wiki/timeline',event)">版本时间线</a>
+      <a href="#" onclick="event.preventDefault();fxOpenShortcutModal()">快捷键 ?</a>
+      <a href="#" onclick="event.preventDefault();fxOpenCmdPalette()">命令面板 ⌘K</a>
+    </div>
+  </div>
+</div>
+
+{# ===================== COMMAND PALETTE ===================== #}
+<div class="fx-cmd-overlay" id="fx-cmd-overlay" onclick="if(event.target===this)fxCloseCmdPalette()">
+  <div class="fx-cmd-panel">
+    <div class="fx-cmd-input-wrap">
+      <span class="ic">{{ icon('search') }}</span>
+      <input type="text" class="fx-cmd-input" id="fx-cmd-input" placeholder="搜索任务、角色、Wiki 页面..." autocomplete="off" spellcheck="false">
+      <span class="kbd-esc">ESC</span>
+    </div>
+    <div class="fx-cmd-results" id="fx-cmd-results"></div>
+  </div>
+</div>
+
+{# ===================== SHORTCUT HELP MODAL ===================== #}
+<div class="fx-shortcut-overlay" id="fx-shortcut-overlay" onclick="if(event.target===this)fxCloseShortcutModal()">
+  <div class="fx-shortcut-panel">
+    <div class="fx-shortcut-head">
+      <div class="ti">⌨️ 键盘快捷键</div>
+      <div class="close" onclick="fxCloseShortcutModal()">{{ icon('x') }}</div>
+    </div>
+    <div class="fx-shortcut-body">
+      <div class="fx-shortcut-group">
+        <div class="glabel">全局</div>
+        <div class="fx-shortcut-row"><span class="desc">打开命令面板</span><span class="fx-kbd"><kbd>⌘</kbd><kbd>K</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">聚焦搜索</span><span class="fx-kbd"><kbd>/</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">显示本帮助</span><span class="fx-kbd"><kbd>?</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">随机任务</span><span class="fx-kbd"><kbd>R</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">关闭弹窗</span><span class="fx-kbd"><kbd>Esc</kbd></span></div>
+      </div>
+      <div class="fx-shortcut-group">
+        <div class="glabel">页面跳转（先按 G 再按字母）</div>
+        <div class="fx-shortcut-row"><span class="desc">首页</span><span class="fx-kbd"><kbd>G</kbd><kbd>H</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">版本时间线</span><span class="fx-kbd"><kbd>G</kbd><kbd>T</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">角色索引</span><span class="fx-kbd"><kbd>G</kbd><kbd>C</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">角色统计</span><span class="fx-kbd"><kbd>G</kbd><kbd>S</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">地区图鉴</span><span class="fx-kbd"><kbd>G</kbd><kbd>R</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">阵营图鉴</span><span class="fx-kbd"><kbd>G</kbd><kbd>F</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">命途图鉴</span><span class="fx-kbd"><kbd>G</kbd><kbd>P</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">书签收藏</span><span class="fx-kbd"><kbd>G</kbd><kbd>B</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">AI 问答</span><span class="fx-kbd"><kbd>G</kbd><kbd>A</kbd></span></div>
+        <div class="fx-shortcut-row"><span class="desc">星海纪闻</span><span class="fx-kbd"><kbd>G</kbd><kbd>L</kbd></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ===================== SCROLL PROGRESS ===================== #}
+<div class="fx-scroll-progress" id="fx-scroll-progress"><div class="fill" id="fx-scroll-fill"></div></div>
+
+{# ===================== SCRIPT ===================== #}
+<script>
+(function() {
+  'use strict';
+
+  // ===== Helpers =====
+  function withXport(url) {
+    try {
+      var m = new URLSearchParams(window.location.search).get('XTransformPort');
+      if (m && url.indexOf('XTransformPort=') === -1) {
+        var sep = url.indexOf('?') === -1 ? '?' : '&';
+        return url + sep + 'XTransformPort=' + m;
+      }
+    } catch(e) {}
+    return url;
+  }
+
+  // ===== Greeting based on time =====
+  (function setGreeting() {
+    var h = new Date().getHours();
+    var txt = '欢迎回到星海旅程';
+    if (h < 6) txt = '夜深了，星海仍在等待开拓者';
+    else if (h < 11) txt = '早安，开拓者，新的一天已启程';
+    else if (h < 14) txt = '午安，开拓者，继续你的星海旅程';
+    else if (h < 18) txt = '午后好，让剧情陪你度过';
+    else if (h < 22) txt = '晚上好，开拓者，夜晚属于故事';
+    else txt = '深夜好，愿你与星光同在';
+    var el = document.getElementById('fx-greeting-text');
+    if (el) el.textContent = txt;
+  })();
+
+  // ===== Toast notifications =====
+  window.fxToast = function(message, type) {
+    type = type || 'info';
+    var container = document.getElementById('global-toast-container');
+    if (!container) { container = document.createElement('div'); container.id = 'global-toast-container'; container.style.cssText = 'position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:10002;pointer-events:none;'; document.body.appendChild(container); }
+    var t = document.createElement('div');
+    t.className = 'fx-toast ' + type;
+    var icon = type === 'success' ? '✓' : (type === 'error' ? '✗' : 'ℹ');
+    t.innerHTML = '<span>' + icon + '</span><span>' + (message || '') + '</span>';
+    container.appendChild(t);
+    setTimeout(function() {
+      t.classList.add('fade');
+      setTimeout(function() { if (t.parentNode) t.remove(); }, 300);
+    }, 2400);
+  };
+
+  // ===== fxNavigate: ripple on card + delegate to global navigateTo =====
+  window.fxNavigate = function(url, event) {
+    if (event && event.currentTarget) {
+      var card = event.currentTarget;
+      var rect = card.getBoundingClientRect();
+      var x = (event.clientX || (rect.left + rect.width / 2)) - rect.left;
+      var y = (event.clientY || (rect.top + rect.height / 2)) - rect.top;
+      var ripple = document.createElement('span');
+      ripple.className = 'fx-card-ripple';
+      ripple.style.left = x + 'px';
+      ripple.style.top = y + 'px';
+      card.appendChild(ripple);
+      setTimeout(function() { if (ripple.parentNode) ripple.remove(); }, 600);
+    }
+    if (typeof window.navigateTo === 'function') {
+      window.navigateTo(url, event);
+    } else {
+      window.location.href = withXport(url);
+    }
+  };
+
+  // ===== Select category in sidebar =====
+  window.fxSelectCategory = function(cat) {
+    var sel = document.querySelector('[name="sb-category"]');
+    if (sel) {
+      sel.value = cat;
+      sel.dispatchEvent(new Event('change'));
+      if (typeof window.refreshMissionOptions === 'function') window.refreshMissionOptions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      fxToast('已切换分类：' + cat, 'success');
+    } else {
+      fxToast('侧栏未就绪，请稍后再试', 'error');
+    }
+  };
+
+  // ===== Random mission =====
+  window.fxRandomMission = function() {
+    fxToast('正在抽取随机任务...', 'info');
+    fetch(withXport('/api/random_mission'), { headers: { 'Accept': 'application/json' } })
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.ok) {
+          fxToast('抽到：「' + d.title + '」', 'success');
+          setTimeout(function() {
+            if (typeof window.navigateTo === 'function') window.navigateTo(d.url, null);
+            else window.location.href = withXport(d.url);
+          }, 500);
+        } else {
+          fxToast('暂无可用的任务', 'error');
+        }
+      })
+      .catch(function() { fxToast('随机抽取失败', 'error'); });
+  };
+
+  // ===== Count-up animation =====
+  function countUp(el) {
+    var target = parseInt(el.getAttribute('data-count') || '0', 10);
+    if (isNaN(target) || target === 0) { el.textContent = '0'; return; }
+    var duration = 1400;
+    var start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var v = Math.floor(eased * target);
+      el.textContent = v.toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+      else el.textContent = target.toLocaleString();
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ===== IntersectionObserver: stagger reveal + animations =====
+  function initReveal() {
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(en) {
+        if (en.isIntersecting) {
+          var el = en.target;
+          var delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+          setTimeout(function() { el.classList.add('is-visible'); }, delay);
+          // Trigger count-up
+          el.querySelectorAll('[data-count]').forEach(function(n) {
+            if (!n.__fxCounted) { n.__fxCounted = true; countUp(n); }
+          });
+          // Trigger bar fills
+          el.querySelectorAll('[data-w]').forEach(function(b) {
+            if (!b.__fxFilled) {
+              b.__fxFilled = true;
+              var w = parseFloat(b.getAttribute('data-w'));
+              if (b.classList.contains('fx-top10-fill')) {
+                requestAnimationFrame(function() { b.style.width = w + '%'; });
+              } else if (b.classList.contains('fx-progress-fill')) {
+                requestAnimationFrame(function() { b.style.width = w + '%'; });
+              }
+            }
+          });
+          // Version bars — data-h is a percentage (0-100) of the container height (120px)
+          // Convert to px because flex column children don't honor % height reliably
+          el.querySelectorAll('.vb-fill[data-h]').forEach(function(b) {
+            if (!b.__fxFilled) {
+              b.__fxFilled = true;
+              var h = parseFloat(b.getAttribute('data-h'));
+              if (isNaN(h) || h < 0) h = 0;
+              // Container is 120px tall, but leave 30px for count + label = 90px usable
+              var pxHeight = Math.max(4, (h / 100) * 90);
+              requestAnimationFrame(function() { b.style.height = pxHeight + 'px'; });
+            }
+          });
+          io.unobserve(el);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.fx-home .reveal').forEach(function(el) { io.observe(el); });
+    // Also observe stat cards individually (they're reveal themselves)
+  }
+
+  // ===== Magnetic 3D tilt =====
+  function initMagnetic() {
+    document.querySelectorAll('.fx-quick-card.magnetic').forEach(function(card) {
+      card.addEventListener('mousemove', function(e) {
+        var rect = card.getBoundingClientRect();
+        var cx = rect.left + rect.width / 2;
+        var cy = rect.top + rect.height / 2;
+        var dx = (e.clientX - cx) / (rect.width / 2);
+        var dy = (e.clientY - cy) / (rect.height / 2);
+        var maxTilt = 8;
+        card.classList.add('tilting');
+        card.style.transform = 'perspective(600px) rotateY(' + (dx * maxTilt) + 'deg) rotateX(' + (-dy * maxTilt) + 'deg) translateY(-2px)';
+      });
+      card.addEventListener('mouseleave', function() {
+        card.classList.remove('tilting');
+        card.style.transform = '';
+      });
+    });
+  }
+
+  // ===== Scroll progress bar =====
+  function initScrollFx() {
+    var fill = document.getElementById('fx-scroll-fill');
+    var appContent = document.querySelector('.app-content') || window;
+    var scroller = appContent === window ? window : appContent;
+    function onScroll() {
+      var st = (scroller === window) ? window.pageYOffset : scroller.scrollTop;
+      var sh = (scroller === window) ? document.documentElement.scrollHeight - window.innerHeight : scroller.scrollHeight - scroller.clientHeight;
+      var pct = sh > 0 ? (st / sh) * 100 : 0;
+      if (fill) fill.style.width = pct + '%';
+    }
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
+  // ===== Ticker tips =====
+  function initTicker() {
+    var tips = [
+      '★ 卡芙卡是星核猎手的一员，擅长精神操控',
+      '★ 匹诺康尼曾是监狱星球，后成为盛会之星',
+      '★ 仙舟联盟追寻丰饶孽物已逾六千年',
+      '★ 黑塔空间站收藏着宇宙间的奇物',
+      '★ 毁灭星神纳努克率领反物质军团入侵诸界',
+      '★ 贝洛伯格在冰封星球上守护着最后的火焰',
+      '★ 三月七的身世之谜仍在星海中沉睡',
+      '★ 流萤在匹诺康尼的梦境中重获新生',
+      '★ 星穹列车承袭开拓星神阿基维利的意志',
+      '★ 仙舟「罗浮」是六艘仙舟之一',
+      '★ 星际和平公司是宇宙最大的商业集团',
+      '★ 「欢愉」星神阿哈以戏剧与恶作为道'
+    ];
+    var idx = 0;
+    var el = document.getElementById('fx-ticker-text');
+    if (!el) return;
+    setInterval(function() {
+      el.classList.add('fade');
+      setTimeout(function() {
+        idx = (idx + 1) % tips.length;
+        el.textContent = tips[idx];
+        el.classList.remove('fade');
+      }, 400);
+    }, 5000);
+  }
+
+  // ===== Command palette =====
+  var cmdOverlay = document.getElementById('fx-cmd-overlay');
+  var cmdInput = document.getElementById('fx-cmd-input');
+  var cmdResults = document.getElementById('fx-cmd-results');
+  var cmdActiveIdx = -1;
+  var cmdCurrentItems = [];
+
+  window.fxOpenCmdPalette = function() {
+    if (!cmdOverlay) return;
+    cmdOverlay.classList.add('open');
+    cmdInput.value = '';
+    cmdResults.innerHTML = '<div class="fx-cmd-empty">输入关键词搜索任务、角色或 Wiki 页面</div>';
+    setTimeout(function() { cmdInput.focus(); }, 50);
+    // Load initial state (recent + wiki pages)
+    fetchCmdResults('');
+  };
+
+  window.fxCloseCmdPalette = function() {
+    if (cmdOverlay) cmdOverlay.classList.remove('open');
+  };
+
+  function renderCmdResults(data) {
+    var html = '';
+    var items = [];
+    if (data.results && data.results.length) {
+      html += '<div class="fx-cmd-section">搜索结果 · ' + data.results.length + '</div>';
+      data.results.forEach(function(r) {
+        items.push(r.url);
+        html += '<a class="fx-cmd-item" href="#" data-url="' + r.url + '"><span class="ic">' + (r.icon ? '<svg class=\'icon\'><use href=\'#i-' + r.icon + '\'/></svg>' : '<svg class=\'icon\'><use href=\'#i-scroll-text\'/></svg>') + '</span><div class="body"><div class="ti">' + escapeHtml(r.title) + '</div><div class="sb">' + escapeHtml(r.subtitle || '') + '</div></div><span class="enter">↵</span></a>';
+      });
+    }
+    if (data.recent && data.recent.length) {
+      html += '<div class="fx-cmd-section">最近阅读</div>';
+      data.recent.forEach(function(r) {
+        items.push(r.url);
+        html += '<a class="fx-cmd-item" href="#" data-url="' + r.url + '"><span class="ic">' + (r.icon ? '<svg class=\'icon\'><use href=\'#i-' + r.icon + '\'/></svg>' : '<svg class=\'icon\'><use href=\'#i-clock\'/></svg>') + '</span><div class="body"><div class="ti">' + escapeHtml(r.title) + '</div><div class="sb">' + escapeHtml(r.subtitle || '') + '</div></div><span class="enter">↵</span></a>';
+      });
+    }
+    if (data.wiki_pages && data.wiki_pages.length) {
+      html += '<div class="fx-cmd-section">Wiki 页面</div>';
+      data.wiki_pages.forEach(function(w) {
+        var u = w[0], ic = w[1], ti = w[2];
+        items.push(u);
+        html += '<a class="fx-cmd-item" href="#" data-url="' + u + '"><span class="ic">' + ic + '</span><div class="body"><div class="ti">' + escapeHtml(ti) + '</div><div class="sb">Wiki 页面</div></div><span class="enter">↵</span></a>';
+      });
+    }
+    if (!items.length) {
+      html = '<div class="fx-cmd-empty">无匹配结果</div>';
+    }
+    cmdResults.innerHTML = html;
+    cmdCurrentItems = items;
+    cmdActiveIdx = -1;
+    // Bind click
+    cmdResults.querySelectorAll('.fx-cmd-item').forEach(function(a) {
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        var url = a.getAttribute('data-url');
+        if (url) {
+          fxCloseCmdPalette();
+          if (typeof window.navigateTo === 'function') window.navigateTo(url, e);
+          else window.location.href = withXport(url);
+        }
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    if (s == null) return '';
+    return String(s).replace(/[&<>"']/g, function(c) {
+      return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+    });
+  }
+
+  var cmdTimer = null;
+  function fetchCmdResults(q) {
+    if (cmdTimer) clearTimeout(cmdTimer);
+    cmdTimer = setTimeout(function() {
+      var url = withXport('/api/home_search?q=' + encodeURIComponent(q));
+      fetch(url, { headers: { 'Accept': 'application/json' } })
+        .then(function(r) { return r.json(); })
+        .then(function(d) { renderCmdResults(d); })
+        .catch(function() { cmdResults.innerHTML = '<div class="fx-cmd-empty">搜索请求失败</div>'; });
+    }, q ? 180 : 0);
+  }
+
+  if (cmdInput) {
+    cmdInput.addEventListener('input', function() {
+      var q = cmdInput.value.trim();
+      fetchCmdResults(q);
+    });
+    cmdInput.addEventListener('keydown', function(e) {
+      var allItems = cmdResults.querySelectorAll('.fx-cmd-item');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        cmdActiveIdx = Math.min(cmdActiveIdx + 1, allItems.length - 1);
+        updateCmdActive(allItems);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        cmdActiveIdx = Math.max(cmdActiveIdx - 1, 0);
+        updateCmdActive(allItems);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        var target = cmdActiveIdx >= 0 ? allItems[cmdActiveIdx] : (allItems.length ? allItems[0] : null);
+        if (target) target.click();
+      }
+    });
+  }
+
+  function updateCmdActive(allItems) {
+    allItems.forEach(function(a, i) { a.classList.toggle('active', i === cmdActiveIdx); });
+    if (cmdActiveIdx >= 0 && allItems[cmdActiveIdx]) allItems[cmdActiveIdx].scrollIntoView({ block: 'nearest' });
+  }
+
+  // ===== Shortcut help modal =====
+  var shortcutOverlay = document.getElementById('fx-shortcut-overlay');
+  window.fxOpenShortcutModal = function() { if (shortcutOverlay) shortcutOverlay.classList.add('open'); };
+  window.fxCloseShortcutModal = function() { if (shortcutOverlay) shortcutOverlay.classList.remove('open'); };
+
+  // ===== Global keyboard shortcuts =====
+  var keyBuffer = '';
+  var keyTimer = null;
+  var gMap = {
+    'h': '/', 't': '/wiki/timeline', 'c': '/wiki/characters',
+    's': '/wiki/character-stats', 'r': '/wiki/regions',
+    'f': '/wiki/factions', 'p': '/wiki/paths', 'b': '/wiki/bookmarks',
+    'a': '/wiki/ai', 'l': '/wiki/lore'
+  };
+
+  document.addEventListener('keydown', function(e) {
+    var tag = (e.target.tagName || '').toUpperCase();
+    var isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    // Escape closes any overlay
+    if (e.key === 'Escape') {
+      fxCloseCmdPalette();
+      fxCloseShortcutModal();
+      if (isInput) e.target.blur();
+      return;
+    }
+    if (isInput) return;
+    // Cmd/Ctrl + K
+    if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      fxOpenCmdPalette();
+      return;
+    }
+    // '/' opens cmd palette
+    if (e.key === '/') {
+      e.preventDefault();
+      fxOpenCmdPalette();
+      return;
+    }
+    // '?' opens shortcut help
+    if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+      e.preventDefault();
+      fxOpenShortcutModal();
+      return;
+    }
+    // 'r' for random mission
+    if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      fxRandomMission();
+      return;
+    }
+    // G-prefix sequences
+    if (e.key === 'g' || e.key === 'G') {
+      keyBuffer = 'g';
+      clearTimeout(keyTimer);
+      keyTimer = setTimeout(function() { keyBuffer = ''; }, 900);
+      return;
+    }
+    if (keyBuffer === 'g') {
+      var k = e.key.toLowerCase();
+      var url = gMap[k];
+      if (url) {
+        e.preventDefault();
+        keyBuffer = '';
+        clearTimeout(keyTimer);
+        if (typeof window.navigateTo === 'function') window.navigateTo(url, null);
+        else window.location.href = withXport(url);
+      }
+    }
+  });
+
+  // ===== Init on ready =====
+  function init() {
+    try {
+      initReveal();
+      initMagnetic();
+      initScrollFx();
+      initTicker();
+    } catch(e) { /* fail safe */ }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+  // Re-init after HTMX swap (home page is swapped in)
+  document.body.addEventListener('htmx:afterSettle', function(evt) {
+    if (evt.detail.target && evt.detail.target.id === 'content') {
+      try {
+        // Re-bind element references
+        cmdOverlay = document.getElementById('fx-cmd-overlay');
+        cmdInput = document.getElementById('fx-cmd-input');
+        cmdResults = document.getElementById('fx-cmd-results');
+        shortcutOverlay = document.getElementById('fx-shortcut-overlay');
+        init();
+      } catch(e) {}
+    }
+  });
+})();
+</script>

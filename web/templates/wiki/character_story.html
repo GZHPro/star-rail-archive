@@ -1,0 +1,61 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 角色故事 #}
+<div class="mission-toolbar">
+    <div class="crumbs">
+        <a href="#" onclick="event.preventDefault();navigateTo('/')">首页</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/characters')">角色索引</a>
+        <span class="sep">›</span>
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ char_name|urlencode }}')" style="color:{{ sty.color }};">{{ char_name|esc }}</a>
+        <span class="sep">›</span>
+        <span style="color:var(--hsr-gold);">角色故事</span>
+    </div>
+</div>
+
+{% if story %}
+<div class="content-header" style="border-left:3px solid {{ sty.color }};">
+    <h1>{{ icon('book-open') }} {{ story.get('name', char_name)|esc }}</h1>
+    <div class="sub">
+        {% if story.get('全名') %}{{ story['全名']|esc }}{% endif %}
+        {% if story.get('称号') %} · {{ story['称号']|esc }}{% endif %}
+    </div>
+</div>
+
+{# 元信息卡片 #}
+<div class="mission-card">
+    <h2 style="color:var(--hsr-gold);border-left:3px solid var(--hsr-gold);padding-left:0.75rem;margin:0 0 10px !important;font-size:1.1rem !important;border-bottom:none;">{{ icon('clipboard-list') }} 基本档案</h2>
+    <div class="meta-row" style="gap:8px 28px;">
+        {% if story.get('全名') %}<div><span class="meta-label">全名</span><span class="meta-value">{{ story['全名']|esc }}</span></div>{% endif %}
+        {% if story.get('称号') %}<div><span class="meta-label">称号</span><span class="meta-value gold">{{ story['称号']|esc }}</span></div>{% endif %}
+        {% if story.get('阵营') %}<div><span class="meta-label">阵营</span><a class="meta-value blue" href="#" onclick="event.preventDefault();navigateTo('/wiki/faction/{{ story['阵营']|urlencode }}')">{{ story['阵营']|esc }}</a></div>{% endif %}
+        {% if story.get('命途') %}<div><span class="meta-label">命途</span><span class="meta-value gold">{{ story['命途']|esc }}</span></div>{% endif %}
+        {% if story.get('战斗属性') %}<div><span class="meta-label">属性</span><span class="meta-value">{{ story['战斗属性']|esc }}</span></div>{% endif %}
+        {% if story.get('稀有度') %}<div><span class="meta-label">稀有度</span><span class="meta-value gold">{{ story['稀有度']|esc }}</span></div>{% endif %}
+        {% if story.get('实装日期') %}<div><span class="meta-label">实装</span><span class="meta-value">{{ story['实装日期']|esc }}</span></div>{% endif %}
+        {% if story.get('角色定位') %}<div><span class="meta-label">定位</span><span class="meta-value">{{ story['角色定位']|esc }}</span></div>{% endif %}
+    </div>
+</div>
+
+{# 角色故事 #}
+{% if story.get('故事') %}
+<div class="section-band">
+    <span class="band-icon">{{ icon('book-open') }}</span>
+    <span class="band-title">角色故事</span>
+    <span class="band-line"></span>
+</div>
+<div class="mission-card" >
+    <div style="color:var(--hsr-text-dim);line-height:1.95;white-space:pre-wrap;font-size:0.95rem;">{{ story['故事']|esc }}</div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('book-open') }}</div>
+    <div class="empty-title">未找到 {{ char_name|esc }} 的角色故事</div>
+    <div class="empty-hint">该角色的详细故事数据暂未收录</div>
+</div>
+{% endif %}
+
+<div class="text-center" style="margin-top:18px;">
+    <a class="tool-btn" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ char_name|urlencode }}')">← 返回角色详情</a>
+</div>

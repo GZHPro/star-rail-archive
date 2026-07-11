@@ -1,0 +1,10 @@
+{
+  "provider": "custom",
+  "api_key": "enc:wl0fCY2UETzuyIPIbJI4vkLu2zrSFxQu0D9jr71g+CPyWUVU8pgCK/D+i88vzzCbD5f0DtwoVy72IXrfpXnTGIMCXA==",
+  "base_url": "https://opencode.ai/zen/v1",
+  "model": "deepseek-v4-flash-free",
+  "temperature": 0.7,
+  "max_tokens": 2000,
+  "system_prompt": "",
+  "proxy": ""
+}

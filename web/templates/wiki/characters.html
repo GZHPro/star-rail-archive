@@ -1,0 +1,104 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 角色索引 — 卡牌翻转矩阵 #}
+<div class="wiki-hero">
+    <h1>{{ icon('users', 'icon-gold') }} 角色索引</h1>
+    <div class="sub">共 {{ total }} 位角色 · 按台词数排序 · 悬停翻转查看档案</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ total }}</div>
+        <div class="lbl">总角色数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ page_no }}</div>
+        <div class="lbl">当前页</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ total_pages }}</div>
+        <div class="lbl">总页数</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">{{ page_size }}</div>
+        <div class="lbl">每页显示</div>
+    </div>
+</div>
+
+<form class="probe-search" onsubmit="event.preventDefault();doCharSearch();">
+    <div class="probe-input-wrap">
+        <span style="color:var(--gold);">{{ icon('search') }}</span>
+        <input type="text" id="char-search" class="probe-input" placeholder="输入角色名进行过滤..." value="{{ query|esc }}">
+        <button type="submit" class="sb-btn primary" style="width:auto;padding:8px 18px;">{{ icon('search') }} 搜索</button>
+        {% if query %}
+        <a class="sb-btn" href="#" onclick="event.preventDefault();navigateTo('/wiki/characters')" style="width:auto;padding:8px 14px;">{{ icon('x') }} 清除</a>
+        {% endif %}
+    </div>
+</form>
+
+<script>
+function doCharSearch() {
+    var q = document.getElementById('char-search').value.trim();
+    var params = new URLSearchParams();
+    if (q) params.set('q', q);
+    navigateTo('/wiki/characters' + (params.toString() ? '?' + params.toString() : ''));
+}
+</script>
+
+{% if page_chars|length == 0 %}
+<div class="empty-state">
+    <div class="empty-icon">{{ icon('search') }}</div>
+    <div class="empty-title">未找到匹配的角色</div>
+    <div class="empty-hint">试试其他关键词</div>
+</div>
+{% else %}
+<div class="char-matrix fx-stagger">
+{% for c in page_chars %}
+{% set sty = c.name|char_style %}
+<a class="char-card-flip" href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ c.name|urlencode }}')"
+   style="--char-color:{{ sty.color }};--char-bg:{{ sty.bg }};--char-glow:{{ sty.color }}55;">
+    <div class="char-card-inner">
+        <div class="char-card-front">
+            <div class="avatar">{{ sty.initial }}</div>
+            <div class="name">{{ c.name|esc }}</div>
+            <div class="count">{{ c.dialogue_count }} 句台词</div>
+        </div>
+        <div class="char-card-back">
+            <div class="name">{{ c.name|esc }}</div>
+            <div class="info">{{ c.mission_count }} 个任务</div>
+            <div class="info">台词 {{ c.dialogue_count }} 句</div>
+            <span class="view-link">{{ icon('arrow-right') }} 查看详情</span>
+        </div>
+    </div>
+</a>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page_no > 1 %}
+    <a href="#" onclick="event.preventDefault();navigateTo('/wiki/characters?q={{ query|urlencode }}&page={{ page_no - 1 }}')">{{ icon('arrow-left') }} 上一页</a>
+    {% else %}
+    <span class="disabled">{{ icon('arrow-left') }} 上一页</span>
+    {% endif %}
+
+    {% for p in range(1, total_pages + 1) %}
+        {% if p == page_no %}
+        <span class="active">{{ p }}</span>
+        {% elif p == 1 or p == total_pages or (p >= page_no - 2 and p <= page_no + 2) %}
+        <a href="#" onclick="event.preventDefault();navigateTo('/wiki/characters?q={{ query|urlencode }}&page={{ p }}')">{{ p }}</a>
+        {% elif p == 2 or p == total_pages - 1 %}
+        <span style="background:transparent;border:none;color:var(--text-muted);">…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_no < total_pages %}
+    <a href="#" onclick="event.preventDefault();navigateTo('/wiki/characters?q={{ query|urlencode }}&page={{ page_no + 1 }}')">下一页 {{ icon('arrow-right') }}</a>
+    {% else %}
+    <span class="disabled">下一页 {{ icon('arrow-right') }}</span>
+    {% endif %}
+</div>
+<div style="text-align:center;color:var(--text-muted);font-size:0.78rem;margin-top:4px;">
+    第 {{ page_no }} / {{ total_pages }} 页 · 共 {{ total }} 位角色
+</div>
+{% endif %}

@@ -1,0 +1,46 @@
+{% from "icons.html" import icon, icon_text %}
+{# Wiki: 阵营图鉴 — 徽章墙 #}
+<div class="wiki-hero">
+    <h1>{{ icon('swords', 'icon-gold') }} 阵营徽章墙</h1>
+    <div class="sub">星穹铁道世界中的各大势力 · 共 {{ factions|length }} 个阵营 · 悬停翻转查看简介</div>
+</div>
+
+<div class="wiki-stats-row">
+    <div class="wiki-stat-card">
+        <div class="num">{{ factions|length }}</div>
+        <div class="lbl">阵营总数</div>
+    </div>
+    <div class="wiki-stat-card is-purple">
+        <div class="num">{{ factions|map(attribute='member_count')|sum }}</div>
+        <div class="lbl">总成员数</div>
+    </div>
+    <div class="wiki-stat-card is-blue">
+        <div class="num">{{ factions|map(attribute='mission_count')|sum }}</div>
+        <div class="lbl">总任务数</div>
+    </div>
+    <div class="wiki-stat-card is-green">
+        <div class="num">{{ factions|map(attribute='path')|unique|list|length }}</div>
+        <div class="lbl">命途覆盖</div>
+    </div>
+</div>
+
+<div class="faction-badge-wall fx-stagger">
+{% for f in factions %}
+<a class="faction-badge" href="#" onclick="event.preventDefault();navigateTo('/wiki/faction/{{ f.name|urlencode }}')"
+   style="--faction-color:{{ f.color }};">
+    <div class="faction-badge-inner">
+        <div class="faction-badge-front">
+            <div class="badge-icon">{{ f.icon }}</div>
+            <div class="badge-name">{{ f.name|esc }}</div>
+            <div class="badge-count">{{ f.member_count }} 成员 · {{ f.mission_count }} 任务</div>
+        </div>
+        <div class="faction-badge-back">
+            <div class="badge-name">{{ f.name|esc }}</div>
+            <div class="badge-desc">{{ f.desc|truncate(60) if f.desc else '—' }}</div>
+            <div style="font-size:0.66rem;color:rgba(255,255,255,0.7);margin-top:4px;">命途 · {{ f.path|esc }} | 星神 · {{ f.aeon|esc }}</div>
+            <div class="badge-link">{{ icon('arrow-right') }} 查看详情</div>
+        </div>
+    </div>
+</a>
+{% endfor %}
+</div>

@@ -1,0 +1,12 @@
+{
+  "base_url": "https://wiki.biligame.com/sr",
+  "output_dir": "E:\\final_complete\\data",
+  "test_output_dir": "E:\\final_complete\\data_test",
+  "delay": 1.0,
+  "adaptive_delay": true,
+  "min_delay": 0.1,
+  "max_delay": 5.0,
+  "max_retries": 3,
+  "overwrite": false,
+  "mode": "incremental"
+}
