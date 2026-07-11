@@ -67,7 +67,7 @@
             <a href="#" onclick="event.preventDefault();navigateTo('/wiki/character/{{ link.target|urlencode }}')" style="color:{{ sty2.color }};font-weight:500;text-decoration:none;">{{ link.target|esc }}</a>
         </div>
         <div class="stat-bar-track">
-            <div class="stat-bar-fill" style="width:{{ pct|round(1) }}%;background:linear-gradient(90deg,{{ sty1.color }}66,{{ sty2.color }});"></div>
+            <div class="stat-bar-fill" data-w="{{ pct|round(1) }}" style="width:0;background:linear-gradient(90deg,{{ sty1.color }}66,{{ sty2.color }});"></div>
         </div>
         <div class="stat-bar-count">{{ link.value }} 任务</div>
     </div>

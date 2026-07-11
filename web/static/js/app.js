@@ -1106,9 +1106,18 @@ document.body.addEventListener('htmx:afterSettle', function() {
 // Skip .vb-fill elements on the homepage — they have their own px-based animation
 // in index.html's initReveal (because flex column children don't honor % height reliably).
 window.animateBars = function() {
-    document.querySelectorAll('[data-w]:not([data-animated]), [data-h]:not([data-animated]):not(.vb-fill)').forEach(function(el) {
+    document.querySelectorAll('[data-w]:not([data-animated]), [data-h]:not([data-animated]):not(.vb-fill), .race-bar-fill:not([data-animated]), .stat-bar-fill:not([data-animated])').forEach(function(el) {
         var w = parseFloat(el.getAttribute('data-w')) || 0;
         var h = parseFloat(el.getAttribute('data-h')) || 0;
+        // For elements without data-w/data-h but with inline style width, extract the percentage
+        if (!w && !h && (el.classList.contains('race-bar-fill') || el.classList.contains('stat-bar-fill'))) {
+            var inlineStyle = el.getAttribute('style') || '';
+            var match = inlineStyle.match(/width:\s*([\d.]+)%/);
+            if (match) {
+                w = parseFloat(match[1]);
+                el.setAttribute('data-w', w);
+            }
+        }
         if (!w && !h) return;
         el.setAttribute('data-animated', '1');
         // Start from 0
